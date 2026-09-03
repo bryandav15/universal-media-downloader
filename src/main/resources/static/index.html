@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VANTUS UMD - Universal Media Downloader</title>
+    <meta name="description" content="Descarga videos y audios desde cualquier enlace de internet en cualquier calidad (4K, 1080p, 720p, MP3) rápidamente a tu navegador.">
+    <meta name="theme-color" content="#090d16">
+
+    <!-- Favicon (VANTUS Logo) -->
+    <link rel="icon" type="image/png" href="images/vantus-logo.png">
+    <link rel="apple-touch-icon" href="images/vantus-logo.png">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="css/styles.css?v=3.9.7">
+</head>
+<body class="dark-theme">
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div class="app-layout">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="brand-container">
+                    <div class="logo-icon logo-img-wrap">
+                        <img src="images/vantus-logo.png" alt="VANTUS Logo" class="brand-logo-img">
+                    </div>
+                    <div>
+                        <div class="brand-title">VANTUS <span class="brand-highlight">UMD</span></div>
+                        <div class="brand-subtitle">Universal Media Downloader &bull; High-Speed Engine</div>
+                    </div>
+                </div>
+
+                <!-- About Us / VANTUS Official Website Link -->
+                <div class="header-nav">
+                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="nav-about-btn" title="Visita nuestra página oficial y conoce todos nuestros productos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-btn-icon">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="2" y1="12" x2="22" y2="12"></line>
+                            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                        </svg>
+                        <span class="nav-btn-text">Nosotros &bull; Productos</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-btn-arrow">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <main class="main-container">
+            <!-- Hero / URL Input Card -->
+            <section class="card glass-card input-hero-card">
+                <div class="card-glow-edge"></div>
+                <div class="hero-title-wrap">
+                    <h1 class="hero-title">Descarga cualquier video de internet</h1>
+                    <p class="hero-desc">Pega el enlace de YouTube, TikTok, Instagram, Twitter/X, Facebook, Twitch o más de 1,000 sitios web.</p>
+                </div>
+
+                <form id="url-form" class="url-input-form" onsubmit="return false;">
+                    <div class="input-group">
+                        <div class="input-icon-wrap">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                            </svg>
+                        </div>
+                        <input 
+                            type="url" 
+                            id="video-url-input" 
+                            class="url-input" 
+                            placeholder="https://www.youtube.com/watch?v=... o pega cualquier link" 
+                            autocomplete="off" 
+                            required
+                        >
+                        <div class="input-actions">
+                            <button type="button" id="btn-paste" class="btn-icon" title="Pegar desde el portapapeles">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                </svg>
+                                <span>Pegar</span>
+                            </button>
+                            <button type="button" id="btn-clear" class="btn-icon hidden" title="Limpiar enlace">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btn-analyze" class="btn-primary btn-cta">
+                        <span class="btn-text">Analizar Video</span>
+                        <div class="btn-loader hidden" id="analyze-spinner"></div>
+                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="platforms-bar">
+                    <span class="platforms-label">Compatible con:</span>
+                    <div class="platform-tags">
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#ff0000" class="tag-svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            <span>YouTube</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#00f2fe" class="tag-svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                            <span>TikTok</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" class="tag-svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                            <span>Instagram</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#ffffff" class="tag-svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                            <span>Twitter / X</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#1877f2" class="tag-svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            <span>Facebook</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#9146ff" class="tag-svg"><path d="M2.149 0L.537 4.119v16.836h5.731V24h3.224l3.045-3.045h4.657l6.269-6.269V0H2.149zm19.164 13.612l-3.582 3.582H12l-3.045 3.045v-3.045H4.836V1.791h16.477v11.821zM16.478 5.373h-2.149v6.269h2.149V5.373zm-5.731 0H8.597v6.269h2.15V5.373z"/></svg>
+                            <span>Twitch</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#1ab7ea" class="tag-svg"><path d="M23.977 6.416c-.105 2.338-1.739 5.543-4.894 9.609-3.268 4.247-6.026 6.37-8.29 6.37-1.409 0-2.578-1.294-3.553-3.881L5.322 11.4C4.603 8.816 3.834 7.522 3.01 7.522c-.179 0-.806.378-1.881 1.132L0 7.197c1.185-1.044 2.351-2.084 3.501-3.128 1.572-1.399 2.729-2.137 3.473-2.209 1.76-.179 2.848.978 3.266 3.473.541 3.242.923 5.253 1.144 6.033.655 3.033 1.381 4.549 2.181 4.549.624 0 1.388-.868 2.293-2.604.903-1.737 1.382-3.064 1.436-3.984.095-1.573-.453-2.359-1.644-2.359-.572 0-1.161.129-1.767.388 1.173-3.831 3.411-5.688 6.714-5.571 2.457.087 3.633 1.637 3.528 4.65z"/></svg>
+                            <span>Vimeo</span>
+                        </span>
+                        <span class="tag tag-platform">
+                            <svg viewBox="0 0 24 24" fill="#ff4500" class="tag-svg"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.688-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.197-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+                            <span>Reddit</span>
+                        </span>
+                        <span class="tag tag-more">+1000 sitios</span>
+                    </div>
+                </div>
+
+                <!-- Analysis Error Banner -->
+                <div id="analysis-error-banner" class="analysis-error-banner hidden">
+                    <div class="error-banner-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                    </div>
+                    <div class="error-banner-text" id="analysis-error-text"></div>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div id="analysis-loading-state" class="analysis-loading hidden">
+                <div class="loader-spinner-large"></div>
+                <h3 class="loading-title">Extrayendo calidades disponibles con yt-dlp...</h3>
+                <p class="loading-subtitle">Analizando streams de video, pistas de audio y formatos del enlace.</p>
+            </div>
+
+            <!-- Video Details & Quality Selection Section -->
+            <div id="video-results-container" class="video-results hidden">
+                <!-- Video Overview Card -->
+                <section class="card glass-card video-info-card">
+                    <div class="video-preview-grid">
+                        <div class="video-thumb-container">
+                            <img id="video-thumb-img" src="" alt="Miniatura del video" class="video-thumbnail">
+                            <span id="video-duration-badge" class="duration-badge">00:00</span>
+                            <span id="video-platform-badge" class="platform-badge">Web</span>
+                        </div>
+
+                        <div class="video-meta-details">
+                            <h2 id="video-title-heading" class="video-title">Título del video</h2>
+                            <div class="video-sub-meta">
+                                <div class="meta-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                                    <span id="video-author-span">Canal o Creador</span>
+                                </div>
+                                <div class="meta-item">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                                    <span id="video-duration-text">Duración</span>
+                                </div>
+                                <a id="video-original-link" href="#" target="_blank" rel="noopener noreferrer" class="meta-link">
+                                    <span>Ver enlace original</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quality Selection Tabs & Config Card -->
+                <section class="card glass-card download-config-card">
+                    <div class="section-header">
+                        <div>
+                            <h3 class="section-title">Elige la Calidad o Formato</h3>
+                            <p class="section-subtitle">Selecciona una calidad recomendada o explora todos los formatos disponibles para descargar directamente.</p>
+                        </div>
+
+                        <!-- Tab Headers -->
+                        <div class="quality-tabs-nav">
+                            <button type="button" class="tab-btn active" data-tab="quick-tab" id="tab-btn-quick">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                <span>Recomendados</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="video-tab" id="tab-btn-video">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="2" y1="7" x2="7" y2="7"></line><line x1="2" y1="17" x2="7" y2="17"></line><line x1="17" y1="17" x2="22" y2="17"></line><line x1="17" y1="7" x2="22" y2="7"></line></svg>
+                                <span>Video Completo</span>
+                            </button>
+                            <button type="button" class="tab-btn" data-tab="audio-tab" id="tab-btn-audio">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tab-icon"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                                <span>Solo Audio</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Quick Options -->
+                    <div id="quick-tab" class="tab-content active">
+                        <div id="quick-options-grid" class="format-cards-grid">
+                            <!-- Injected dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: All Video Formats -->
+                    <div id="video-tab" class="tab-content">
+                        <div id="video-formats-grid" class="format-cards-grid">
+                            <!-- Injected dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Tab Content: Audio Formats -->
+                    <div id="audio-tab" class="tab-content">
+                        <div class="audio-config-strip">
+                            <label class="config-label">Formato de conversión de audio:</label>
+                            <div class="audio-format-selector" id="audio-format-pills">
+                                <button type="button" class="audio-pill active" data-audio-ext="mp3">MP3 (Universal)</button>
+                                <button type="button" class="audio-pill" data-audio-ext="m4a">M4A / AAC</button>
+                                <button type="button" class="audio-pill" data-audio-ext="wav">WAV</button>
+                                <button type="button" class="audio-pill" data-audio-ext="flac">FLAC</button>
+                            </div>
+                        </div>
+                        <div id="audio-formats-grid" class="format-cards-grid">
+                            <!-- Injected dynamically by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Download Trigger Button Footer -->
+                    <div class="action-footer">
+                        <div class="selected-summary" id="selected-summary-box">
+                            <span class="summary-label">Formato seleccionado:</span>
+                            <span class="summary-value" id="summary-format-label">Mejor Calidad (MP4)</span>
+                        </div>
+
+                        <button type="button" id="btn-start-download" class="btn-primary btn-download-start">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Descargar</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Active Download Progress Card -->
+            <section id="download-progress-card" class="card glass-card progress-card hidden">
+                <div class="progress-header">
+                    <div class="progress-title-wrap">
+                        <div class="progress-pulse-icon" id="progress-status-icon">
+                            <div class="spinner-ring" id="progress-spinner"></div>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="progress-heading-title" class="progress-heading">Procesando descarga...</h3>
+                            <p id="progress-status-detail" class="progress-substatus">Conectando con el servidor...</p>
+                        </div>
+                    </div>
+                    <div class="progress-percent-badge" id="progress-percent-badge">0%</div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="progress-track">
+                    <div id="progress-fill-bar" class="progress-fill" style="width: 0%;"></div>
+                </div>
+
+                <!-- Real-time Download Metrics -->
+                <div class="progress-metrics-grid">
+                    <div class="metric-box">
+                        <span class="metric-label">Velocidad</span>
+                        <span id="metric-speed" class="metric-val">-- MB/s</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Tiempo Restante (ETA)</span>
+                        <span id="metric-eta" class="metric-val">--</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Tamaño Estimado</span>
+                        <span id="metric-size" class="metric-val">--</span>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-label">Archivo de Salida</span>
+                        <span id="metric-filename" class="metric-val" title="Nombre de archivo">--</span>
+                    </div>
+                </div>
+
+                <!-- Location / Browser Download Notice Banner -->
+                <div id="file-saved-location-banner" class="file-saved-banner hidden">
+                    <div class="saved-banner-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div class="saved-banner-content">
+                        <div class="saved-banner-title">¡Descarga completa! Archivo enviado a tu navegador</div>
+                        <div class="saved-banner-path" id="saved-exact-path">Revisa la barra de descargas de tu navegador o tu carpeta de Descargas.</div>
+                    </div>
+                </div>
+
+                <!-- Completion Actions -->
+                <div id="completed-actions-row" class="completed-actions hidden">
+                    <button type="button" id="btn-redownload-file" class="btn-primary btn-action-highlight">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Volver a Descargar Archivo</span>
+                    </button>
+
+                    <button type="button" id="btn-download-another" class="btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Descargar Otro Enlace</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Download History Section -->
+            <section id="history-section" class="card glass-card history-card hidden">
+                <div class="history-header">
+                    <h3 class="history-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 14 14"></polyline>
+                        </svg>
+                        <span>Descargas Recientes en esta Sesión</span>
+                    </h3>
+                </div>
+                <div id="history-items-list" class="history-list">
+                    <!-- Injected dynamically -->
+                </div>
+            </section>
+
+            <!-- About VANTUS / Products Showcase Card -->
+            <section class="card glass-card vantus-showcase-card">
+                <div class="showcase-content">
+                    <div class="showcase-info">
+                        <div class="showcase-tag">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="12 8 8 12 12 16 16 12 12 8"></polygon></svg>
+                            <span>ECOSISTEMA VANTUS</span>
+                        </div>
+                        <h3 class="showcase-title">Conoce nuestros productos y soluciones en VANTUS</h3>
+                        <p class="showcase-desc">Visita nuestro sitio oficial para explorar nuestro catálogo completo de herramientas, software y servicios tecnológicos.</p>
+                    </div>
+                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="btn-primary btn-showcase">
+                        <span>Visitar vantus.com.mx</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-arrow-icon">
+                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                            <polyline points="15 3 21 3 21 9"></polyline>
+                            <line x1="10" y1="14" x2="21" y2="3"></line>
+                        </svg>
+                    </a>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <p>VANTUS UMD &bull; Universal Media Downloader &bull; Desarrollado por <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="footer-vantus-link">VANTUS</a>.</p>
+                <div class="footer-links">
+                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="footer-link-item">Conocer Productos</a>
+                    <span>&bull;</span>
+                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="footer-link-item">Contacto</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Application Script -->
+    <script src="js/app.js?v=3.9.7"></script>
+</body>
+</html>
