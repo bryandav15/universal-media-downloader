@@ -1,23 +1,42 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="google">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VANTUS UMD - Universal Media Downloader</title>
-    <meta name="description" content="Descarga videos y audios desde cualquier enlace de internet en cualquier calidad (4K, 1080p, 720p, MP3) rápidamente a tu navegador.">
-    <meta name="theme-color" content="#090d16">
+    <meta name="description" content="Descarga videos y audios desde cualquier enlace o busca canciones con carátula y metadatos completos.">
+    <meta name="theme-color" content="#ffffff">
 
     <!-- Favicon (VANTUS Logo) -->
     <link rel="icon" type="image/png" href="images/vantus-logo.png">
     <link rel="apple-touch-icon" href="images/vantus-logo.png">
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts (Roboto for Google Default + Plus Jakarta Sans for Neon) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Main Styles -->
-    <link rel="stylesheet" href="css/styles.css?v=3.9.7">
+    <!-- Bootstrap 5 (Default & B&N Themes) -->
+    <link id="bootstrap-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+
+    <!-- Legacy VANTUS Neon Styles (Preserved intact, enabled only in 3rd theme) -->
+    <link id="legacy-neon-css" rel="stylesheet" href="css/styles.css?v=3.9.7" disabled>
+
+    <!-- Theme & Admin System -->
+    <link id="themes-css" rel="stylesheet" href="css/themes.css?v=4.1.0">
+
+    <!-- Apply saved theme before first paint -->
+    <script>
+        (function () {
+            var saved = localStorage.getItem('vantus_theme') || 'google';
+            if (saved !== 'google' && saved !== 'bw' && saved !== 'neon') saved = 'google';
+            document.documentElement.setAttribute('data-theme', saved);
+            var bs = document.getElementById('bootstrap-css');
+            var neon = document.getElementById('legacy-neon-css');
+            if (bs) bs.disabled = (saved === 'neon');
+            if (neon) neon.disabled = (saved !== 'neon');
+        })();
+    </script>
 </head>
 <body class="dark-theme">
     <div class="ambient-glow glow-1"></div>
@@ -27,31 +46,72 @@
     <div class="app-layout">
         <!-- Header -->
         <header class="app-header">
+            <div class="google-color-strip" aria-hidden="true">
+                <span class="gc-blue"></span>
+                <span class="gc-red"></span>
+                <span class="gc-yellow"></span>
+                <span class="gc-green"></span>
+            </div>
             <div class="header-content">
                 <div class="brand-container">
                     <div class="logo-icon logo-img-wrap">
                         <img src="images/vantus-logo.png" alt="VANTUS Logo" class="brand-logo-img">
                     </div>
                     <div>
-                        <div class="brand-title">VANTUS <span class="brand-highlight">UMD</span></div>
-                        <div class="brand-subtitle">Universal Media Downloader &bull; High-Speed Engine</div>
+                        <div class="brand-title">
+                            VANTUS
+                            <span class="brand-highlight"><span class="g-blue">U</span><span class="g-red">M</span><span class="g-green">D</span></span>
+                            <span class="google-dots" aria-hidden="true">
+                                <i class="gd-blue"></i><i class="gd-red"></i><i class="gd-yellow"></i><i class="gd-green"></i>
+                            </span>
+                        </div>
+                        <div class="brand-subtitle">Universal Media Downloader &bull; Motor yt-dlp</div>
                     </div>
                 </div>
 
-                <!-- About Us / VANTUS Official Website Link -->
-                <div class="header-nav">
-                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="nav-about-btn" title="Visita nuestra página oficial y conoce todos nuestros productos">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-btn-icon">
+                <!-- Header Controls: Theme Switcher + Admin + About -->
+                <div class="header-nav umd-header-controls">
+                    <!-- Theme Switcher -->
+                    <div class="umd-theme-dropdown position-relative">
+                        <button type="button" id="btn-theme-toggle" class="btn btn-outline-secondary btn-sm umd-theme-select" title="Cambiar estilo visual">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                            <span id="current-theme-label">Estilo: Google</span>
+                        </button>
+                        <div id="theme-menu" class="umd-theme-menu dropdown-menu dropdown-menu-end shadow-sm">
+                            <button type="button" class="dropdown-item umd-theme-option" data-theme-choice="google">Google (Por defecto)</button>
+                            <button type="button" class="dropdown-item umd-theme-option" data-theme-choice="bw">Blanco y Negro (B&amp;N)</button>
+                            <button type="button" class="dropdown-item umd-theme-option" data-theme-choice="neon">VANTUS Neon (Original)</button>
+                        </div>
+                    </div>
+
+                    <!-- Admin Window Trigger -->
+                    <button type="button" id="btn-open-admin" class="btn btn-outline-secondary btn-sm admin-trigger-btn umd-admin-open-btn" title="Panel de administración protegido con contraseña">
+                        <span id="admin-status-dot" class="status-dot"></span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Admin yt-dlp</span>
+                    </button>
+
+                    <!-- About Us / VANTUS Official Website Link -->
+                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm nav-about-btn" title="Visita nuestra página oficial y conoce todos nuestros productos">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-btn-icon" width="15" height="15">
                             <circle cx="12" cy="12" r="10"></circle>
                             <line x1="2" y1="12" x2="22" y2="12"></line>
                             <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
                         </svg>
                         <span class="nav-btn-text">Nosotros &bull; Productos</span>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-btn-arrow">
-                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                            <polyline points="15 3 21 3 21 9"></polyline>
-                            <line x1="10" y1="14" x2="21" y2="3"></line>
-                        </svg>
                     </a>
                 </div>
             </div>
@@ -59,97 +119,172 @@
 
         <!-- Main Container -->
         <main class="main-container">
-            <!-- Hero / URL Input Card -->
-            <section class="card glass-card input-hero-card">
+            <!-- Hero / URL & Music Search Card -->
+            <section class="umd-card glass-card input-hero-card">
+                <div class="google-color-strip google-color-strip-card" aria-hidden="true">
+                    <span class="gc-blue"></span>
+                    <span class="gc-red"></span>
+                    <span class="gc-yellow"></span>
+                    <span class="gc-green"></span>
+                </div>
                 <div class="card-glow-edge"></div>
-                <div class="hero-title-wrap">
-                    <h1 class="hero-title">Descarga cualquier video de internet</h1>
-                    <p class="hero-desc">Pega el enlace de YouTube, TikTok, Instagram, Twitter/X, Facebook, Twitch o más de 1,000 sitios web.</p>
-                </div>
 
-                <form id="url-form" class="url-input-form" onsubmit="return false;">
-                    <div class="input-group">
-                        <div class="input-icon-wrap">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                            </svg>
-                        </div>
-                        <input 
-                            type="url" 
-                            id="video-url-input" 
-                            class="url-input" 
-                            placeholder="https://www.youtube.com/watch?v=... o pega cualquier link" 
-                            autocomplete="off" 
-                            required
-                        >
-                        <div class="input-actions">
-                            <button type="button" id="btn-paste" class="btn-icon" title="Pegar desde el portapapeles">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
-                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
-                                </svg>
-                                <span>Pegar</span>
-                            </button>
-                            <button type="button" id="btn-clear" class="btn-icon hidden" title="Limpiar enlace">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <line x1="18" y1="6" x2="6" y2="18"></line>
-                                    <line x1="6" y1="6" x2="18" y2="18"></line>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <button type="submit" id="btn-analyze" class="btn-primary btn-cta">
-                        <span class="btn-text">Analizar Video</span>
-                        <div class="btn-loader hidden" id="analyze-spinner"></div>
-                        <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                            <polyline points="12 5 19 12 12 19"></polyline>
+                <!-- Mode Switcher: URL vs Music Search -->
+                <div class="umd-mode-switcher" role="tablist" aria-label="Modo de descarga">
+                    <button type="button" id="mode-btn-url" class="umd-mode-btn active" data-mode="url" role="tab" aria-selected="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
                         </svg>
+                        <span>Pegar Enlace (Video / Audio)</span>
                     </button>
-                </form>
+                    <button type="button" id="mode-btn-music" class="umd-mode-btn umd-mode-btn-music" data-mode="music" role="tab" aria-selected="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+                            <path d="M9 18V5l12-2v13"></path>
+                            <circle cx="6" cy="18" r="3"></circle>
+                            <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                        <span>Buscar Canción (MP3 + Carátula)</span>
+                    </button>
+                </div>
 
-                <div class="platforms-bar">
-                    <span class="platforms-label">Compatible con:</span>
-                    <div class="platform-tags">
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#ff0000" class="tag-svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-                            <span>YouTube</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#00f2fe" class="tag-svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
-                            <span>TikTok</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" class="tag-svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                            <span>Instagram</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#ffffff" class="tag-svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                            <span>Twitter / X</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#1877f2" class="tag-svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                            <span>Facebook</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#9146ff" class="tag-svg"><path d="M2.149 0L.537 4.119v16.836h5.731V24h3.224l3.045-3.045h4.657l6.269-6.269V0H2.149zm19.164 13.612l-3.582 3.582H12l-3.045 3.045v-3.045H4.836V1.791h16.477v11.821zM16.478 5.373h-2.149v6.269h2.149V5.373zm-5.731 0H8.597v6.269h2.15V5.373z"/></svg>
-                            <span>Twitch</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#1ab7ea" class="tag-svg"><path d="M23.977 6.416c-.105 2.338-1.739 5.543-4.894 9.609-3.268 4.247-6.026 6.37-8.29 6.37-1.409 0-2.578-1.294-3.553-3.881L5.322 11.4C4.603 8.816 3.834 7.522 3.01 7.522c-.179 0-.806.378-1.881 1.132L0 7.197c1.185-1.044 2.351-2.084 3.501-3.128 1.572-1.399 2.729-2.137 3.473-2.209 1.76-.179 2.848.978 3.266 3.473.541 3.242.923 5.253 1.144 6.033.655 3.033 1.381 4.549 2.181 4.549.624 0 1.388-.868 2.293-2.604.903-1.737 1.382-3.064 1.436-3.984.095-1.573-.453-2.359-1.644-2.359-.572 0-1.161.129-1.767.388 1.173-3.831 3.411-5.688 6.714-5.571 2.457.087 3.633 1.637 3.528 4.65z"/></svg>
-                            <span>Vimeo</span>
-                        </span>
-                        <span class="tag tag-platform">
-                            <svg viewBox="0 0 24 24" fill="#ff4500" class="tag-svg"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.688-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.197-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
-                            <span>Reddit</span>
-                        </span>
-                        <span class="tag tag-more">+1000 sitios</span>
+                <!-- Mode 1: URL Panel -->
+                <div id="mode-panel-url">
+                    <div class="hero-title-wrap">
+                        <h1 class="hero-title">Descarga cualquier video de internet</h1>
+                        <p class="hero-desc">Pega el enlace de YouTube, TikTok, Instagram, Twitter/X, Facebook, Twitch o más de 1,000 sitios web.</p>
+                    </div>
+
+                    <form id="url-form" class="url-input-form" onsubmit="return false;">
+                        <div class="input-group umd-url-group">
+                            <span class="input-group-text input-icon-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                                </svg>
+                            </span>
+                            <input
+                                type="url"
+                                id="video-url-input"
+                                class="form-control url-input"
+                                placeholder="https://www.youtube.com/watch?v=... o pega cualquier link"
+                                autocomplete="off"
+                                required
+                            >
+                            <div class="input-actions d-flex align-items-center gap-1">
+                                <button type="button" id="btn-paste" class="btn btn-outline-secondary btn-icon" title="Pegar desde el portapapeles">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                                    </svg>
+                                    <span>Pegar</span>
+                                </button>
+                                <button type="button" id="btn-clear" class="btn btn-outline-secondary btn-icon hidden" title="Limpiar enlace">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="btn-analyze" class="btn btn-primary btn-lg btn-cta">
+                            <span class="btn-text">Analizar Video</span>
+                            <span class="btn-loader hidden" id="analyze-spinner"></span>
+                            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <div class="platforms-bar">
+                        <span class="platforms-label">Compatible con:</span>
+                        <div class="platform-tags">
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#ff0000" class="tag-svg"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                                <span>YouTube</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#00a8b5" class="tag-svg"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.24 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                                <span>TikTok</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2" class="tag-svg"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                                <span>Instagram</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#ffffff" class="tag-svg tag-svg-x"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                <span>Twitter / X</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#1877f2" class="tag-svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                                <span>Facebook</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#9146ff" class="tag-svg"><path d="M2.149 0L.537 4.119v16.836h5.731V24h3.224l3.045-3.045h4.657l6.269-6.269V0H2.149zm19.164 13.612l-3.582 3.582H12l-3.045 3.045v-3.045H4.836V1.791h16.477v11.821zM16.478 5.373h-2.149v6.269h2.149V5.373zm-5.731 0H8.597v6.269h2.15V5.373z"/></svg>
+                                <span>Twitch</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#1ab7ea" class="tag-svg"><path d="M23.977 6.416c-.105 2.338-1.739 5.543-4.894 9.609-3.268 4.247-6.026 6.37-8.29 6.37-1.409 0-2.578-1.294-3.553-3.881L5.322 11.4C4.603 8.816 3.834 7.522 3.01 7.522c-.179 0-.806.378-1.881 1.132L0 7.197c1.185-1.044 2.351-2.084 3.501-3.128 1.572-1.399 2.729-2.137 3.473-2.209 1.76-.179 2.848.978 3.266 3.473.541 3.242.923 5.253 1.144 6.033.655 3.033 1.381 4.549 2.181 4.549.624 0 1.388-.868 2.293-2.604.903-1.737 1.382-3.064 1.436-3.984.095-1.573-.453-2.359-1.644-2.359-.572 0-1.161.129-1.767.388 1.173-3.831 3.411-5.688 6.714-5.571 2.457.087 3.633 1.637 3.528 4.65z"/></svg>
+                                <span>Vimeo</span>
+                            </span>
+                            <span class="tag tag-platform">
+                                <svg viewBox="0 0 24 24" fill="#ff4500" class="tag-svg"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.688-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.197-2.512-.73a.326.326 0 0 0-.232-.095z"/></svg>
+                                <span>Reddit</span>
+                            </span>
+                            <button type="button" id="btn-view-sites" class="tag tag-more border-primary text-primary bg-transparent" style="cursor:pointer;">+1000 sitios</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Analysis Error Banner -->
+                <!-- Mode 2: Music Search Panel (MP3Juice Style + Metadata & Cover Art) -->
+                <div id="mode-panel-music" class="hidden">
+                    <div class="hero-title-wrap">
+                        <h1 class="hero-title">Busca y descarga música con carátula</h1>
+                        <p class="hero-desc">Escribe el nombre de la canción o artista (estilo MP3Juice). Descarga en MP3, M4A o FLAC con artista, álbum, año y portada incrustados.</p>
+                    </div>
+
+                    <form id="music-search-form" class="url-input-form" onsubmit="return false;">
+                        <div class="input-group umd-url-group umd-music-group">
+                            <span class="input-group-text input-icon-wrap">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </span>
+                            <input
+                                type="search"
+                                id="music-query-input"
+                                class="form-control url-input"
+                                placeholder="Ej. Michael Jackson Someone Put Your Hand Out, Lila Downs Cariñito..."
+                                autocomplete="off"
+                                required
+                            >
+                        </div>
+
+                        <button type="submit" id="btn-music-search" class="btn btn-primary btn-lg btn-cta umd-btn-music-search">
+                            <span class="btn-text">Buscar Canciones</span>
+                            <span class="btn-loader hidden" id="music-search-spinner"></span>
+                            <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </button>
+                    </form>
+
+                    <div class="platforms-bar">
+                        <span class="platforms-label">Metadatos incluidos:</span>
+                        <div class="platform-tags">
+                            <span class="tag umd-tag-blue">Carátula HD (Cover Art)</span>
+                            <span class="tag umd-tag-red">Artista y Título</span>
+                            <span class="tag umd-tag-yellow">Álbum y Año</span>
+                            <span class="tag umd-tag-green">MP3 / M4A / FLAC</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis / Search Error Banner -->
                 <div id="analysis-error-banner" class="analysis-error-banner hidden">
                     <div class="error-banner-icon">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -163,16 +298,27 @@
             </section>
 
             <!-- Loading State -->
-            <div id="analysis-loading-state" class="analysis-loading hidden">
+            <div id="analysis-loading-state" class="umd-card analysis-loading hidden">
                 <div class="loader-spinner-large"></div>
-                <h3 class="loading-title">Extrayendo calidades disponibles con yt-dlp...</h3>
-                <p class="loading-subtitle">Analizando streams de video, pistas de audio y formatos del enlace.</p>
+                <h3 class="loading-title" id="loading-title-text">Extrayendo calidades disponibles con yt-dlp...</h3>
+                <p class="loading-subtitle" id="loading-subtitle-text">Analizando streams de video, pistas de audio y formatos del enlace.</p>
             </div>
+
+            <!-- Music Search Results Section -->
+            <section id="music-results-section" class="umd-card glass-card umd-music-results-card hidden">
+                <div class="section-header">
+                    <div>
+                        <h3 class="section-title" id="music-results-heading">Resultados de Canciones</h3>
+                        <p class="section-subtitle" id="music-results-subheading">Haz clic en Descargar para obtener el audio con carátula y etiquetas ID3 completas, o edita los datos antes de bajar.</p>
+                    </div>
+                </div>
+                <div id="music-results-list" class="umd-music-results-list"></div>
+            </section>
 
             <!-- Video Details & Quality Selection Section -->
             <div id="video-results-container" class="video-results hidden">
                 <!-- Video Overview Card -->
-                <section class="card glass-card video-info-card">
+                <section class="umd-card glass-card video-info-card">
                     <div class="video-preview-grid">
                         <div class="video-thumb-container">
                             <img id="video-thumb-img" src="" alt="Miniatura del video" class="video-thumbnail">
@@ -201,7 +347,7 @@
                 </section>
 
                 <!-- Quality Selection Tabs & Config Card -->
-                <section class="card glass-card download-config-card">
+                <section class="umd-card glass-card download-config-card">
                     <div class="section-header">
                         <div>
                             <h3 class="section-title">Elige la Calidad o Formato</h3>
@@ -227,16 +373,12 @@
 
                     <!-- Tab Content: Quick Options -->
                     <div id="quick-tab" class="tab-content active">
-                        <div id="quick-options-grid" class="format-cards-grid">
-                            <!-- Injected dynamically by JS -->
-                        </div>
+                        <div id="quick-options-grid" class="format-cards-grid"></div>
                     </div>
 
                     <!-- Tab Content: All Video Formats -->
                     <div id="video-tab" class="tab-content">
-                        <div id="video-formats-grid" class="format-cards-grid">
-                            <!-- Injected dynamically by JS -->
-                        </div>
+                        <div id="video-formats-grid" class="format-cards-grid"></div>
                     </div>
 
                     <!-- Tab Content: Audio Formats -->
@@ -249,10 +391,12 @@
                                 <button type="button" class="audio-pill" data-audio-ext="wav">WAV</button>
                                 <button type="button" class="audio-pill" data-audio-ext="flac">FLAC</button>
                             </div>
+                            <label class="d-inline-flex align-items-center gap-2 ms-auto" style="cursor:pointer;font-size:0.82rem;">
+                                <input type="checkbox" class="form-check-input m-0" id="url-audio-embed-meta" checked>
+                                <span>Incrustar carátula y metadatos</span>
+                            </label>
                         </div>
-                        <div id="audio-formats-grid" class="format-cards-grid">
-                            <!-- Injected dynamically by JS -->
-                        </div>
+                        <div id="audio-formats-grid" class="format-cards-grid"></div>
                     </div>
 
                     <!-- Download Trigger Button Footer -->
@@ -262,7 +406,7 @@
                             <span class="summary-value" id="summary-format-label">Mejor Calidad (MP4)</span>
                         </div>
 
-                        <button type="button" id="btn-start-download" class="btn-primary btn-download-start">
+                        <button type="button" id="btn-start-download" class="btn btn-primary btn-lg btn-download-start">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -275,7 +419,7 @@
             </div>
 
             <!-- Active Download Progress Card -->
-            <section id="download-progress-card" class="card glass-card progress-card hidden">
+            <section id="download-progress-card" class="umd-card glass-card progress-card hidden">
                 <div class="progress-header">
                     <div class="progress-title-wrap">
                         <div class="progress-pulse-icon" id="progress-status-icon">
@@ -301,19 +445,19 @@
 
                 <!-- Real-time Download Metrics -->
                 <div class="progress-metrics-grid">
-                    <div class="metric-box">
+                    <div class="metric-box metric-box-blue">
                         <span class="metric-label">Velocidad</span>
                         <span id="metric-speed" class="metric-val">-- MB/s</span>
                     </div>
-                    <div class="metric-box">
+                    <div class="metric-box metric-box-red">
                         <span class="metric-label">Tiempo Restante (ETA)</span>
                         <span id="metric-eta" class="metric-val">--</span>
                     </div>
-                    <div class="metric-box">
+                    <div class="metric-box metric-box-yellow">
                         <span class="metric-label">Tamaño Estimado</span>
                         <span id="metric-size" class="metric-val">--</span>
                     </div>
-                    <div class="metric-box">
+                    <div class="metric-box metric-box-green">
                         <span class="metric-label">Archivo de Salida</span>
                         <span id="metric-filename" class="metric-val" title="Nombre de archivo">--</span>
                     </div>
@@ -334,7 +478,7 @@
 
                 <!-- Completion Actions -->
                 <div id="completed-actions-row" class="completed-actions hidden">
-                    <button type="button" id="btn-redownload-file" class="btn-primary btn-action-highlight">
+                    <button type="button" id="btn-redownload-file" class="btn btn-primary btn-action-highlight">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="7 10 12 15 17 10"></polyline>
@@ -343,18 +487,18 @@
                         <span>Volver a Descargar Archivo</span>
                     </button>
 
-                    <button type="button" id="btn-download-another" class="btn-secondary">
+                    <button type="button" id="btn-download-another" class="btn btn-outline-secondary btn-secondary">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <line x1="5" y1="12" x2="19" y2="12"></line>
                         </svg>
-                        <span>Descargar Otro Enlace</span>
+                        <span>Nueva Descarga / Búsqueda</span>
                     </button>
                 </div>
             </section>
 
             <!-- Download History Section -->
-            <section id="history-section" class="card glass-card history-card hidden">
+            <section id="history-section" class="umd-card glass-card history-card hidden">
                 <div class="history-header">
                     <h3 class="history-title">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -364,13 +508,11 @@
                         <span>Descargas Recientes en esta Sesión</span>
                     </h3>
                 </div>
-                <div id="history-items-list" class="history-list">
-                    <!-- Injected dynamically -->
-                </div>
+                <div id="history-items-list" class="history-list"></div>
             </section>
 
             <!-- About VANTUS / Products Showcase Card -->
-            <section class="card glass-card vantus-showcase-card">
+            <section class="umd-card glass-card vantus-showcase-card">
                 <div class="showcase-content">
                     <div class="showcase-info">
                         <div class="showcase-tag">
@@ -380,7 +522,7 @@
                         <h3 class="showcase-title">Conoce nuestros productos y soluciones en VANTUS</h3>
                         <p class="showcase-desc">Visita nuestro sitio oficial para explorar nuestro catálogo completo de herramientas, software y servicios tecnológicos.</p>
                     </div>
-                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="btn-primary btn-showcase">
+                    <a href="https://vantus.com.mx/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-showcase">
                         <span>Visitar vantus.com.mx</span>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-arrow-icon">
                             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -405,10 +547,172 @@
         </footer>
     </div>
 
+    <!-- Admin Modal: Password Auth Gate + yt-dlp Service Monitor -->
+    <div id="admin-modal" class="umd-admin-modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+        <div class="umd-admin-dialog">
+            <div class="google-color-strip" aria-hidden="true">
+                <span class="gc-blue"></span>
+                <span class="gc-red"></span>
+                <span class="gc-yellow"></span>
+                <span class="gc-green"></span>
+            </div>
+            <div class="umd-admin-header">
+                <div>
+                    <h2 id="admin-modal-title" class="umd-admin-title">Administrador del Servicio yt-dlp</h2>
+                    <small class="text-secondary">Acceso cifrado (PBKDF2-HMAC-SHA256), actualizaciones y sitios soportados</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="btn-admin-refresh" class="btn btn-outline-secondary btn-sm umd-admin-btn umd-admin-btn-outline hidden">Recargar</button>
+                    <button type="button" id="btn-admin-logout" class="btn btn-outline-danger btn-sm umd-admin-btn umd-admin-btn-danger hidden">Cerrar Sesión</button>
+                    <button type="button" id="btn-admin-close" class="btn btn-outline-secondary btn-sm umd-admin-btn umd-admin-btn-outline" aria-label="Cerrar">&times; Cerrar</button>
+                </div>
+            </div>
+
+            <div class="umd-admin-body">
+                <!-- Auth Gate (Login or First-Time Setup) -->
+                <div id="admin-auth-gate" class="umd-admin-panel umd-auth-gate">
+                    <div class="umd-auth-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h3 id="admin-auth-heading" class="umd-auth-heading">Panel Protegido</h3>
+                    <p id="admin-auth-desc" class="umd-stat-sub mb-3">Ingresa tu contraseña de administrador para gestionar el motor yt-dlp.</p>
+
+                    <div id="admin-auth-error" class="analysis-error-banner hidden mb-3">
+                        <div class="error-banner-text" id="admin-auth-error-text"></div>
+                    </div>
+
+                    <!-- First-time Setup Form -->
+                    <form id="admin-setup-form" class="umd-auth-form hidden" onsubmit="return false;">
+                        <div class="mb-2">
+                            <label class="umd-stat-label d-block mb-1" for="admin-setup-pass">Nueva Contraseña (mín. 6 caracteres)</label>
+                            <input type="password" id="admin-setup-pass" class="form-control umd-admin-input" placeholder="Crea una contraseña segura" minlength="6" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="umd-stat-label d-block mb-1" for="admin-setup-confirm">Confirmar Contraseña</label>
+                            <input type="password" id="admin-setup-confirm" class="form-control umd-admin-input" placeholder="Repite la contraseña" minlength="6" required>
+                        </div>
+                        <button type="submit" id="btn-admin-setup" class="btn btn-primary umd-admin-btn w-100">Guardar Contraseña Cifrada y Entrar</button>
+                    </form>
+
+                    <!-- Login Form -->
+                    <form id="admin-login-form" class="umd-auth-form hidden" onsubmit="return false;">
+                        <div class="mb-3">
+                            <label class="umd-stat-label d-block mb-1" for="admin-login-pass">Contraseña de Administrador</label>
+                            <input type="password" id="admin-login-pass" class="form-control umd-admin-input" placeholder="Ingresa tu contraseña" required>
+                        </div>
+                        <button type="submit" id="btn-admin-login" class="btn btn-primary umd-admin-btn w-100">Desbloquear Panel Admin</button>
+                    </form>
+
+                    <div class="umd-stat-sub mt-3 text-center">
+                        Cifrado activo: <strong>PBKDF2-HMAC-SHA256</strong> (120,000 iteraciones + salt aleatorio)
+                    </div>
+                </div>
+
+                <!-- Authenticated Admin Dashboard -->
+                <div id="admin-dashboard-content" class="hidden" style="display:flex;flex-direction:column;gap:1.25rem;">
+                    <!-- 1. Service Stats -->
+                    <div class="umd-admin-stats-grid">
+                        <div class="umd-stat-card umd-stat-blue">
+                            <div class="umd-stat-label">yt-dlp Instalado</div>
+                            <div id="admin-ytdlp-version" class="umd-stat-value">--</div>
+                            <div id="admin-ytdlp-latest" class="umd-stat-sub">Última estable: --</div>
+                        </div>
+                        <div class="umd-stat-card umd-stat-red">
+                            <div class="umd-stat-label">curl-cffi (TikTok / Cloudflare)</div>
+                            <div id="admin-curl-status" class="umd-stat-value">--</div>
+                            <div class="umd-stat-sub">Impersonación de navegador</div>
+                        </div>
+                        <div class="umd-stat-card umd-stat-yellow">
+                            <div class="umd-stat-label">FFmpeg &amp; Python</div>
+                            <div id="admin-ffmpeg-status" class="umd-stat-value">--</div>
+                            <div id="admin-python-version" class="umd-stat-sub">Python: --</div>
+                        </div>
+                        <div class="umd-stat-card umd-stat-green">
+                            <div class="umd-stat-label">Sitios / Extractores</div>
+                            <div id="admin-extractor-count" class="umd-stat-value">--</div>
+                            <div id="admin-active-downloads" class="umd-stat-sub">Descargas activas: 0</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Cron & Auto-Update Control -->
+                    <div class="umd-admin-panel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div>
+                                <strong>Cron de Auto-Actualización Estable</strong>
+                                <div id="admin-cron-schedule" class="umd-stat-sub">Programación: --</div>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <label class="d-inline-flex align-items-center gap-2" style="cursor:pointer;font-size:0.86rem;">
+                                    <input type="checkbox" class="form-check-input m-0" id="admin-autoupdate-toggle" checked>
+                                    <span>Auto-actualizar activo</span>
+                                </label>
+                                <button type="button" id="btn-admin-update" class="btn btn-primary btn-sm umd-admin-btn">Buscar y Actualizar Estable</button>
+                                <button type="button" id="btn-admin-force-update" class="btn btn-outline-secondary btn-sm umd-admin-btn umd-admin-btn-outline">Forzar Reinstalación</button>
+                            </div>
+                        </div>
+                        <div class="umd-stat-sub mb-2">
+                            Último chequeo: <span id="admin-last-check">--</span> &bull;
+                            Última actualización: <span id="admin-last-update">--</span> &bull;
+                            Estado: <strong id="admin-update-status">--</strong>
+                        </div>
+                        <div id="admin-update-message" class="umd-stat-sub mb-2"></div>
+                        <div id="admin-logs-box" class="umd-log-box">Cargando registros del servicio...</div>
+                    </div>
+
+                    <!-- 3. Available Platforms & Live URL Test -->
+                    <div class="umd-admin-panel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <strong>Sitios Principales Disponibles</strong>
+                            <small class="umd-stat-sub">Verificado contra los extractores de yt-dlp instalados</small>
+                        </div>
+                        <div id="admin-platforms-grid" class="umd-platforms-grid mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="umd-stat-label d-block mb-1">Probar disponibilidad real con un enlace</label>
+                            <div class="d-flex gap-2">
+                                <input type="url" id="admin-test-url-input" class="form-control form-control-sm umd-admin-input flex-grow-1" placeholder="Pega una URL (ej. TikTok, YouTube, Instagram) para probar extracción...">
+                                <button type="button" id="btn-admin-test-url" class="btn btn-outline-primary btn-sm umd-admin-btn">Probar URL</button>
+                            </div>
+                            <div id="admin-test-url-result" class="umd-stat-sub mt-2"></div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                <span class="umd-stat-label">Catálogo Completo de Extractores (<span id="admin-extractors-match-count">0</span>)</span>
+                                <input type="search" id="admin-extractor-search" class="form-control form-control-sm umd-admin-input" style="max-width:260px;" placeholder="Filtrar sitio (ej. tiktok, insta...)">
+                            </div>
+                            <div id="admin-extractors-list" class="umd-extractor-tags"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Security & Password Change -->
+                    <div class="umd-admin-panel">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <strong>Seguridad del Panel (Contraseña Cifrada)</strong>
+                            <span class="badge text-bg-success umd-badge-ok">PBKDF2-HMAC-SHA256</span>
+                        </div>
+                        <form id="admin-change-pass-form" class="umd-change-pass-grid" onsubmit="return false;">
+                            <input type="password" id="admin-cur-pass" class="form-control form-control-sm umd-admin-input" placeholder="Contraseña actual" required>
+                            <input type="password" id="admin-new-pass" class="form-control form-control-sm umd-admin-input" placeholder="Nueva contraseña (mín. 6)" minlength="6" required>
+                            <input type="password" id="admin-new-pass-confirm" class="form-control form-control-sm umd-admin-input" placeholder="Confirmar nueva" minlength="6" required>
+                            <button type="submit" id="btn-admin-change-pass" class="btn btn-outline-primary btn-sm umd-admin-btn">Actualizar Contraseña</button>
+                        </form>
+                        <div id="admin-change-pass-msg" class="umd-stat-sub mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toast-container" class="toast-container"></div>
 
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Application Script -->
-    <script src="js/app.js?v=3.9.7"></script>
+    <script src="js/app.js?v=4.1.0"></script>
 </body>
 </html>

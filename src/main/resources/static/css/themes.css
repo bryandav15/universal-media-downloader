@@ -1,0 +1,2248 @@
+/* ==========================================================================
+   VANTUS UMD - Theme System (Google Default, Monochrome B&N, & Neon Compat)
+   ========================================================================== */
+
+/* Shared helper */
+.hidden {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. GOOGLE CLEAN THEME (DEFAULT) - Bootstrap 5 + Google Palette & Roboto
+   -------------------------------------------------------------------------- */
+html[data-theme="google"],
+html:not([data-theme]) {
+    --bs-font-sans-serif: 'Roboto', 'Noto Sans', Arial, sans-serif;
+    --bs-body-font-family: 'Roboto', 'Noto Sans', Arial, sans-serif;
+    --bs-body-bg: #f8f9fa;
+    --bs-body-color: #202124;
+    --bs-border-color: #dadce0;
+    --bs-primary: #1a73e8;
+    --bs-primary-rgb: 26, 115, 232;
+    --bs-secondary-color: #5f6368;
+    --umd-surface: #f8f9fa;
+    --umd-surface-alt: #f1f3f4;
+    --umd-accent-soft: #e8f0fe;
+    --umd-accent-text: #1967d2;
+    --umd-success: #1e8e3e;
+    --umd-success-soft: #e6f4ea;
+    --umd-danger: #d93025;
+    --umd-danger-soft: #fce8e6;
+    --umd-warning-soft: #fef7e0;
+    --umd-warning-text: #b06000;
+    --google-blue: #4285f4;
+    --google-red: #ea4335;
+    --google-yellow: #fbbc05;
+    --google-green: #34a853;
+    --umd-mono: 'Roboto Mono', 'JetBrains Mono', monospace;
+}
+
+/* --------------------------------------------------------------------------
+   2. BLACK & WHITE MONOCHROME THEME (B&N)
+   -------------------------------------------------------------------------- */
+html[data-theme="bw"] {
+    --bs-font-sans-serif: 'Roboto', 'Noto Sans', Arial, sans-serif;
+    --bs-body-font-family: 'Roboto', 'Noto Sans', Arial, sans-serif;
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #0a0a0a;
+    --bs-border-color: #d4d4d4;
+    --bs-primary: #111111;
+    --bs-primary-rgb: 17, 17, 17;
+    --bs-secondary-color: #525252;
+    --umd-surface: #fafafa;
+    --umd-surface-alt: #f2f2f2;
+    --umd-accent-soft: #e5e5e5;
+    --umd-accent-text: #000000;
+    --umd-success: #171717;
+    --umd-success-soft: #f0f0f0;
+    --umd-danger: #000000;
+    --umd-danger-soft: #f5f5f5;
+    --umd-warning-soft: #f5f5f5;
+    --umd-warning-text: #171717;
+    --umd-mono: 'Roboto Mono', 'JetBrains Mono', monospace;
+}
+
+/* --------------------------------------------------------------------------
+   SHARED BOOTSTRAP LAYOUT FOR GOOGLE & B&N THEMES
+   -------------------------------------------------------------------------- */
+html[data-theme="google"] body,
+html[data-theme="bw"] body,
+html:not([data-theme]) body {
+    font-family: var(--bs-body-font-family);
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+}
+
+html[data-theme="google"] .ambient-glow,
+html[data-theme="bw"] .ambient-glow,
+html:not([data-theme]) .ambient-glow,
+html[data-theme="google"] .card-glow-edge,
+html[data-theme="bw"] .card-glow-edge,
+html:not([data-theme]) .card-glow-edge {
+    display: none !important;
+}
+
+html[data-theme="google"] .app-layout,
+html[data-theme="bw"] .app-layout,
+html:not([data-theme]) .app-layout {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Header */
+html[data-theme="google"] .app-header,
+html[data-theme="bw"] .app-header,
+html:not([data-theme]) .app-header {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--bs-border-color);
+    padding: 0.75rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+html[data-theme="google"] .header-content,
+html[data-theme="bw"] .header-content,
+html:not([data-theme]) .header-content {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+html[data-theme="google"] .brand-container,
+html[data-theme="bw"] .brand-container,
+html:not([data-theme]) .brand-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+html[data-theme="google"] .logo-img-wrap,
+html[data-theme="bw"] .logo-img-wrap,
+html:not([data-theme]) .logo-img-wrap {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background-color: var(--umd-surface-alt);
+    border: 1px solid var(--bs-border-color);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html[data-theme="google"] .brand-logo-img,
+html[data-theme="bw"] .brand-logo-img,
+html:not([data-theme]) .brand-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+html[data-theme="bw"] .brand-logo-img,
+html[data-theme="bw"] .tag-svg {
+    filter: grayscale(100%) contrast(1.15);
+}
+
+html[data-theme="google"] .brand-title,
+html[data-theme="bw"] .brand-title,
+html:not([data-theme]) .brand-title {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--bs-body-color);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+html[data-theme="google"] .brand-highlight {
+    color: #1a73e8;
+    font-weight: 700;
+}
+
+html[data-theme="bw"] .brand-highlight {
+    color: #000000;
+    font-weight: 700;
+}
+
+html[data-theme="google"] .brand-subtitle,
+html[data-theme="bw"] .brand-subtitle,
+html:not([data-theme]) .brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .header-nav,
+html[data-theme="bw"] .header-nav,
+html:not([data-theme]) .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Main container */
+html[data-theme="google"] .main-container,
+html[data-theme="bw"] .main-container,
+html:not([data-theme]) .main-container {
+    max-width: 980px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    flex: 1;
+}
+
+/* Cards: flat clean Bootstrap look, zero glassmorphism */
+html[data-theme="google"] .umd-card,
+html[data-theme="bw"] .umd-card,
+html:not([data-theme]) .umd-card {
+    background-color: #ffffff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 12px;
+    padding: 1.75rem;
+    box-shadow: 0 1px 3px rgba(60, 64, 67, 0.10), 0 1px 2px rgba(60, 64, 67, 0.06);
+    position: relative;
+    overflow: hidden;
+}
+
+html[data-theme="bw"] .umd-card {
+    box-shadow: none;
+    border-color: #171717;
+}
+
+/* Header top spacing adjusted for Google 4-color bar */
+html[data-theme="google"] .app-header,
+html:not([data-theme]) .app-header {
+    padding-top: calc(0.75rem + 4px);
+}
+
+/* Hero Section */
+html[data-theme="google"] .input-hero-card,
+html[data-theme="bw"] .input-hero-card,
+html:not([data-theme]) .input-hero-card {
+    text-align: center;
+    padding: 2.25rem 2rem;
+}
+
+html[data-theme="google"] .hero-title,
+html[data-theme="bw"] .hero-title,
+html:not([data-theme]) .hero-title {
+    font-size: 1.85rem;
+    font-weight: 500;
+    color: var(--bs-body-color);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+}
+
+html[data-theme="google"] .hero-desc,
+html[data-theme="bw"] .hero-desc,
+html:not([data-theme]) .hero-desc {
+    color: var(--bs-secondary-color);
+    font-size: 0.98rem;
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+}
+
+/* Bootstrap Buttons override: strictly solid, zero gradients, zero neon */
+html[data-theme="google"] .btn-primary,
+html:not([data-theme]) .btn-primary {
+    background-color: #1a73e8;
+    border-color: #1a73e8;
+    color: #ffffff;
+    background-image: none;
+    box-shadow: none;
+    font-weight: 500;
+}
+
+html[data-theme="google"] .btn-primary:hover,
+html[data-theme="google"] .btn-primary:focus,
+html:not([data-theme]) .btn-primary:hover {
+    background-color: #1557b0;
+    border-color: #1557b0;
+    box-shadow: 0 1px 2px rgba(60, 64, 67, 0.25);
+}
+
+html[data-theme="bw"] .btn-primary {
+    background-color: #111111;
+    border-color: #111111;
+    color: #ffffff;
+    background-image: none;
+    box-shadow: none;
+    font-weight: 500;
+}
+
+html[data-theme="bw"] .btn-primary:hover,
+html[data-theme="bw"] .btn-primary:focus {
+    background-color: #333333;
+    border-color: #333333;
+    color: #ffffff;
+}
+
+html[data-theme="bw"] .btn-outline-secondary {
+    color: #111111;
+    border-color: #111111;
+}
+
+html[data-theme="bw"] .btn-outline-secondary:hover {
+    background-color: #111111;
+    color: #ffffff;
+}
+
+/* Google & B&N Bootstrap component overrides (no Bootstrap #0d6efd leak) */
+html[data-theme="google"] .btn-outline-primary,
+html:not([data-theme]) .btn-outline-primary {
+    color: #1a73e8;
+    border-color: #1a73e8;
+    background-color: transparent;
+}
+
+html[data-theme="google"] .btn-outline-primary:hover,
+html[data-theme="google"] .btn-outline-primary:focus,
+html:not([data-theme]) .btn-outline-primary:hover {
+    background-color: #e8f0fe;
+    border-color: #1a73e8;
+    color: #1557b0;
+}
+
+html[data-theme="bw"] .btn-outline-primary {
+    color: #111111;
+    border-color: #111111;
+    background-color: transparent;
+}
+
+html[data-theme="bw"] .btn-outline-primary:hover,
+html[data-theme="bw"] .btn-outline-primary:focus {
+    background-color: #111111;
+    border-color: #111111;
+    color: #ffffff;
+}
+
+html[data-theme="google"] .btn-outline-secondary,
+html[data-theme="google"] .btn-outline-secondary.btn-secondary,
+html:not([data-theme]) .btn-outline-secondary,
+html:not([data-theme]) .btn-outline-secondary.btn-secondary {
+    color: #3c4043;
+    border-color: #dadce0;
+    background-color: #ffffff;
+}
+
+html[data-theme="google"] .btn-outline-secondary:hover,
+html[data-theme="google"] .btn-outline-secondary.btn-secondary:hover,
+html:not([data-theme]) .btn-outline-secondary:hover {
+    background-color: #f1f3f4;
+    border-color: #bdc1c6;
+    color: #202124;
+}
+
+html[data-theme="bw"] .btn-outline-secondary.btn-secondary {
+    color: #111111;
+    border-color: #111111;
+    background-color: #ffffff;
+}
+
+html[data-theme="bw"] .btn-outline-secondary.btn-secondary:hover {
+    background-color: #111111;
+    border-color: #111111;
+    color: #ffffff;
+}
+
+html[data-theme="google"] .dropdown-item.active,
+html[data-theme="google"] .dropdown-item:active,
+html:not([data-theme]) .dropdown-item.active {
+    background-color: #e8f0fe;
+    color: #1967d2;
+    font-weight: 500;
+}
+
+html[data-theme="bw"] .dropdown-item.active,
+html[data-theme="bw"] .dropdown-item:active {
+    background-color: #111111;
+    color: #ffffff;
+    font-weight: 500;
+}
+
+html[data-theme="google"] .form-check-input:checked,
+html:not([data-theme]) .form-check-input:checked {
+    background-color: #1a73e8;
+    border-color: #1a73e8;
+}
+
+html[data-theme="bw"] .form-check-input:checked {
+    background-color: #111111;
+    border-color: #111111;
+}
+
+html[data-theme="bw"] .umd-admin-input:focus {
+    border-color: #111111;
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.15);
+}
+
+html[data-theme="google"] .btn,
+html[data-theme="bw"] .btn,
+html:not([data-theme]) .btn {
+    background-image: none !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+html[data-theme="google"] .btn svg,
+html[data-theme="bw"] .btn svg,
+html:not([data-theme]) .btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+/* URL input group */
+html[data-theme="google"] .url-input-form,
+html[data-theme="bw"] .url-input-form,
+html:not([data-theme]) .url-input-form {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+html[data-theme="google"] .umd-url-group .input-group-text,
+html[data-theme="bw"] .umd-url-group .input-group-text,
+html:not([data-theme]) .umd-url-group .input-group-text {
+    background-color: var(--umd-surface);
+    border-color: var(--bs-border-color);
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .umd-url-group .form-control,
+html[data-theme="bw"] .umd-url-group .form-control,
+html:not([data-theme]) .umd-url-group .form-control {
+    border-color: var(--bs-border-color);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    font-size: 0.98rem;
+}
+
+html[data-theme="google"] .umd-url-group .form-control:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.2);
+}
+
+html[data-theme="bw"] .umd-url-group .form-control:focus {
+    border-color: #000000;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
+
+/* Platform tags */
+html[data-theme="google"] .platforms-bar,
+html[data-theme="bw"] .platforms-bar,
+html:not([data-theme]) .platforms-bar {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+}
+
+html[data-theme="google"] .platforms-label,
+html[data-theme="bw"] .platforms-label,
+html:not([data-theme]) .platforms-label {
+    color: var(--bs-secondary-color);
+    font-weight: 500;
+}
+
+html[data-theme="google"] .platform-tags,
+html[data-theme="bw"] .platform-tags,
+html:not([data-theme]) .platform-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+html[data-theme="google"] .tag,
+html[data-theme="bw"] .tag,
+html:not([data-theme]) .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--umd-surface-alt);
+    border: 1px solid var(--bs-border-color);
+    color: var(--bs-body-color);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+html[data-theme="google"] .tag-svg,
+html[data-theme="bw"] .tag-svg,
+html:not([data-theme]) .tag-svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+/* Fix X/Twitter icon visibility on white background */
+html[data-theme="google"] .tag-svg-x,
+html[data-theme="bw"] .tag-svg-x,
+html:not([data-theme]) .tag-svg-x {
+    fill: #111111 !important;
+}
+
+/* Error Banner & Loading */
+html[data-theme="google"] .analysis-error-banner,
+html[data-theme="bw"] .analysis-error-banner,
+html:not([data-theme]) .analysis-error-banner {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: left;
+    background-color: var(--umd-danger-soft);
+    border: 1px solid var(--umd-danger);
+    color: var(--umd-danger);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 0.9rem;
+}
+
+html[data-theme="google"] .error-banner-icon svg,
+html[data-theme="bw"] .error-banner-icon svg,
+html:not([data-theme]) .error-banner-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+html[data-theme="google"] .analysis-loading,
+html[data-theme="bw"] .analysis-loading,
+html:not([data-theme]) .analysis-loading {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+html[data-theme="google"] .loader-spinner-large,
+html[data-theme="bw"] .loader-spinner-large,
+html:not([data-theme]) .loader-spinner-large {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--umd-surface-alt);
+    border-top-color: var(--bs-primary);
+    border-radius: 50%;
+    animation: umdSpin 0.8s linear infinite;
+}
+
+@keyframes umdSpin {
+    to { transform: rotate(360deg); }
+}
+
+html[data-theme="google"] .btn-loader,
+html[data-theme="bw"] .btn-loader,
+html:not([data-theme]) .btn-loader {
+    width: 15px;
+    height: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: umdSpin 0.6s linear infinite;
+}
+
+/* Video Results */
+html[data-theme="google"] .video-results,
+html[data-theme="bw"] .video-results,
+html:not([data-theme]) .video-results {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+html[data-theme="google"] .video-preview-grid,
+html[data-theme="bw"] .video-preview-grid,
+html:not([data-theme]) .video-preview-grid {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+html[data-theme="google"] .video-thumb-container,
+html[data-theme="bw"] .video-thumb-container,
+html:not([data-theme]) .video-thumb-container {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background-color: #000000;
+    border: 1px solid var(--bs-border-color);
+}
+
+html[data-theme="google"] .video-thumbnail,
+html[data-theme="bw"] .video-thumbnail,
+html:not([data-theme]) .video-thumbnail {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+html[data-theme="google"] .duration-badge,
+html[data-theme="bw"] .duration-badge,
+html:not([data-theme]) .duration-badge {
+    position: absolute;
+    bottom: 6px;
+    right: 6px;
+    background: rgba(0, 0, 0, 0.8);
+    color: #ffffff;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-family: var(--umd-mono);
+}
+
+html[data-theme="google"] .platform-badge,
+html[data-theme="bw"] .platform-badge,
+html:not([data-theme]) .platform-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    background: var(--bs-primary);
+    color: #ffffff;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+html[data-theme="google"] .video-title,
+html[data-theme="bw"] .video-title,
+html:not([data-theme]) .video-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--bs-body-color);
+    margin-bottom: 0.5rem;
+}
+
+html[data-theme="google"] .video-sub-meta,
+html[data-theme="bw"] .video-sub-meta,
+html:not([data-theme]) .video-sub-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.88rem;
+}
+
+html[data-theme="google"] .meta-item,
+html[data-theme="bw"] .meta-item,
+html:not([data-theme]) .meta-item,
+html[data-theme="google"] .meta-link,
+html[data-theme="bw"] .meta-link,
+html:not([data-theme]) .meta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+html[data-theme="google"] .meta-item svg,
+html[data-theme="bw"] .meta-item svg,
+html:not([data-theme]) .meta-item svg,
+html[data-theme="google"] .meta-link svg,
+html[data-theme="bw"] .meta-link svg,
+html:not([data-theme]) .meta-link svg {
+    width: 15px;
+    height: 15px;
+}
+
+/* Quality tabs & cards */
+html[data-theme="google"] .section-header,
+html[data-theme="bw"] .section-header,
+html:not([data-theme]) .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+html[data-theme="google"] .section-title,
+html[data-theme="bw"] .section-title,
+html:not([data-theme]) .section-title {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+}
+
+html[data-theme="google"] .section-subtitle,
+html[data-theme="bw"] .section-subtitle,
+html:not([data-theme]) .section-subtitle {
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0;
+}
+
+html[data-theme="google"] .quality-tabs-nav,
+html[data-theme="bw"] .quality-tabs-nav,
+html:not([data-theme]) .quality-tabs-nav {
+    display: flex;
+    gap: 0.35rem;
+    background-color: var(--umd-surface-alt);
+    padding: 0.25rem;
+    border-radius: 8px;
+    border: 1px solid var(--bs-border-color);
+}
+
+html[data-theme="google"] .tab-btn,
+html[data-theme="bw"] .tab-btn,
+html:not([data-theme]) .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 0.4rem 0.85rem;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+}
+
+html[data-theme="google"] .tab-btn .tab-icon,
+html[data-theme="bw"] .tab-btn .tab-icon,
+html:not([data-theme]) .tab-btn .tab-icon {
+    width: 15px;
+    height: 15px;
+}
+
+html[data-theme="google"] .tab-btn.active,
+html[data-theme="bw"] .tab-btn.active,
+html:not([data-theme]) .tab-btn.active {
+    background-color: #ffffff;
+    color: var(--bs-primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="google"] .tab-content,
+html[data-theme="bw"] .tab-content,
+html:not([data-theme]) .tab-content {
+    display: none;
+}
+
+html[data-theme="google"] .tab-content.active,
+html[data-theme="bw"] .tab-content.active,
+html:not([data-theme]) .tab-content.active {
+    display: block;
+}
+
+html[data-theme="google"] .format-cards-grid,
+html[data-theme="bw"] .format-cards-grid,
+html:not([data-theme]) .format-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.85rem;
+}
+
+html[data-theme="google"] .format-card,
+html[data-theme="bw"] .format-card,
+html:not([data-theme]) .format-card {
+    background-color: #ffffff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+html[data-theme="google"] .format-card:hover,
+html[data-theme="bw"] .format-card:hover,
+html:not([data-theme]) .format-card:hover {
+    background-color: var(--umd-surface);
+    border-color: var(--bs-primary);
+}
+
+html[data-theme="google"] .format-card.selected,
+html[data-theme="bw"] .format-card.selected,
+html:not([data-theme]) .format-card.selected {
+    background-color: var(--umd-accent-soft);
+    border: 2px solid var(--bs-primary);
+}
+
+html[data-theme="google"] .format-header-row,
+html[data-theme="bw"] .format-header-row,
+html:not([data-theme]) .format-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+html[data-theme="google"] .format-resolution,
+html[data-theme="bw"] .format-resolution,
+html:not([data-theme]) .format-resolution {
+    font-weight: 600;
+    font-size: 0.98rem;
+    color: var(--bs-body-color);
+}
+
+html[data-theme="google"] .format-badge,
+html[data-theme="bw"] .format-badge,
+html:not([data-theme]) .format-badge {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background-color: var(--umd-surface-alt);
+    color: var(--bs-secondary-color);
+    border: 1px solid var(--bs-border-color);
+    white-space: nowrap;
+}
+
+html[data-theme="google"] .badge-rec {
+    background-color: var(--umd-accent-soft);
+    color: var(--umd-accent-text);
+    border-color: #d2e3fc;
+}
+
+html[data-theme="google"] .badge-audio {
+    background-color: var(--umd-success-soft);
+    color: var(--umd-success);
+    border-color: #ceead6;
+}
+
+html[data-theme="google"] .format-meta-row,
+html[data-theme="bw"] .format-meta-row,
+html:not([data-theme]) .format-meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .format-codec,
+html[data-theme="bw"] .format-codec,
+html:not([data-theme]) .format-codec {
+    font-family: var(--umd-mono);
+}
+
+html[data-theme="google"] .format-desc,
+html[data-theme="bw"] .format-desc,
+html:not([data-theme]) .format-desc {
+    font-size: 0.78rem;
+    color: var(--bs-secondary-color);
+}
+
+/* Audio strip */
+html[data-theme="google"] .audio-config-strip,
+html[data-theme="bw"] .audio-config-strip,
+html:not([data-theme]) .audio-config-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: var(--umd-surface);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+html[data-theme="google"] .config-label,
+html[data-theme="bw"] .config-label,
+html:not([data-theme]) .config-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .audio-format-selector,
+html[data-theme="bw"] .audio-format-selector,
+html:not([data-theme]) .audio-format-selector {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+html[data-theme="google"] .audio-pill,
+html[data-theme="bw"] .audio-pill,
+html:not([data-theme]) .audio-pill {
+    background-color: #ffffff;
+    border: 1px solid var(--bs-border-color);
+    color: var(--bs-body-color);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+html[data-theme="google"] .audio-pill.active,
+html[data-theme="bw"] .audio-pill.active,
+html:not([data-theme]) .audio-pill.active {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+    color: #ffffff;
+}
+
+/* Action Footer */
+html[data-theme="google"] .action-footer,
+html[data-theme="bw"] .action-footer,
+html:not([data-theme]) .action-footer {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--bs-border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+html[data-theme="google"] .selected-summary,
+html[data-theme="bw"] .selected-summary,
+html:not([data-theme]) .selected-summary {
+    display: flex;
+    flex-direction: column;
+}
+
+html[data-theme="google"] .summary-label,
+html[data-theme="bw"] .summary-label,
+html:not([data-theme]) .summary-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .summary-value,
+html[data-theme="bw"] .summary-value,
+html:not([data-theme]) .summary-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bs-body-color);
+}
+
+/* Progress Card */
+html[data-theme="google"] .progress-header,
+html[data-theme="bw"] .progress-header,
+html:not([data-theme]) .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+html[data-theme="google"] .progress-title-wrap,
+html[data-theme="bw"] .progress-title-wrap,
+html:not([data-theme]) .progress-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+html[data-theme="google"] .progress-pulse-icon,
+html[data-theme="bw"] .progress-pulse-icon,
+html:not([data-theme]) .progress-pulse-icon {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--umd-accent-soft);
+    color: var(--bs-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+html[data-theme="google"] .progress-pulse-icon svg,
+html[data-theme="bw"] .progress-pulse-icon svg,
+html:not([data-theme]) .progress-pulse-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+html[data-theme="google"] .spinner-ring,
+html[data-theme="bw"] .spinner-ring,
+html:not([data-theme]) .spinner-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--bs-primary);
+    animation: umdSpin 1s linear infinite;
+}
+
+html[data-theme="google"] .progress-heading,
+html[data-theme="bw"] .progress-heading,
+html:not([data-theme]) .progress-heading {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+}
+
+html[data-theme="google"] .progress-substatus,
+html[data-theme="bw"] .progress-substatus,
+html:not([data-theme]) .progress-substatus {
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0;
+}
+
+html[data-theme="google"] .progress-percent-badge,
+html[data-theme="bw"] .progress-percent-badge,
+html:not([data-theme]) .progress-percent-badge {
+    font-size: 1.5rem;
+    font-weight: 600;
+    font-family: var(--umd-mono);
+    color: var(--bs-primary);
+}
+
+html[data-theme="google"] .progress-track,
+html[data-theme="bw"] .progress-track,
+html:not([data-theme]) .progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: var(--umd-surface-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+html[data-theme="google"] .progress-fill,
+html[data-theme="bw"] .progress-fill,
+html:not([data-theme]) .progress-fill {
+    height: 100%;
+    background-color: var(--bs-primary);
+    transition: width 0.25s ease;
+}
+
+html[data-theme="google"] .progress-metrics-grid,
+html[data-theme="bw"] .progress-metrics-grid,
+html:not([data-theme]) .progress-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+html[data-theme="google"] .metric-box,
+html[data-theme="bw"] .metric-box,
+html:not([data-theme]) .metric-box {
+    background-color: var(--umd-surface);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+}
+
+html[data-theme="google"] .metric-label,
+html[data-theme="bw"] .metric-label,
+html:not([data-theme]) .metric-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .metric-val,
+html[data-theme="bw"] .metric-val,
+html:not([data-theme]) .metric-val {
+    font-family: var(--umd-mono);
+    font-size: 0.9rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-theme="google"] .file-saved-banner,
+html[data-theme="bw"] .file-saved-banner,
+html:not([data-theme]) .file-saved-banner {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background-color: var(--umd-success-soft);
+    border: 1px solid var(--umd-success);
+    border-radius: 8px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 1rem;
+}
+
+html[data-theme="google"] .saved-banner-icon,
+html[data-theme="bw"] .saved-banner-icon,
+html:not([data-theme]) .saved-banner-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--umd-success);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+html[data-theme="google"] .saved-banner-icon svg,
+html[data-theme="bw"] .saved-banner-icon svg,
+html:not([data-theme]) .saved-banner-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+html[data-theme="google"] .saved-banner-title,
+html[data-theme="bw"] .saved-banner-title,
+html:not([data-theme]) .saved-banner-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--umd-success);
+}
+
+html[data-theme="google"] .saved-banner-path,
+html[data-theme="bw"] .saved-banner-path,
+html:not([data-theme]) .saved-banner-path {
+    font-size: 0.82rem;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .completed-actions,
+html[data-theme="bw"] .completed-actions,
+html:not([data-theme]) .completed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+/* History & Showcase */
+html[data-theme="google"] .history-title,
+html[data-theme="bw"] .history-title,
+html:not([data-theme]) .history-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+}
+
+html[data-theme="google"] .history-title svg,
+html[data-theme="bw"] .history-title svg,
+html:not([data-theme]) .history-title svg {
+    width: 18px;
+    height: 18px;
+    color: var(--bs-primary);
+}
+
+html[data-theme="google"] .history-list,
+html[data-theme="bw"] .history-list,
+html:not([data-theme]) .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+html[data-theme="google"] .history-item,
+html[data-theme="bw"] .history-item,
+html:not([data-theme]) .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--umd-surface);
+    border: 1px solid var(--bs-border-color);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+html[data-theme="google"] .history-item-details,
+html[data-theme="bw"] .history-item-details,
+html:not([data-theme]) .history-item-details {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+html[data-theme="google"] .history-item-icon,
+html[data-theme="bw"] .history-item-icon,
+html:not([data-theme]) .history-item-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    background-color: var(--umd-success-soft);
+    color: var(--umd-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html[data-theme="google"] .history-item-icon svg,
+html[data-theme="bw"] .history-item-icon svg,
+html:not([data-theme]) .history-item-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+html[data-theme="google"] .history-item-name,
+html[data-theme="bw"] .history-item-name,
+html:not([data-theme]) .history-item-name {
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+html[data-theme="google"] .history-item-meta,
+html[data-theme="bw"] .history-item-meta,
+html:not([data-theme]) .history-item-meta {
+    font-size: 0.76rem;
+    color: var(--bs-secondary-color);
+}
+
+html[data-theme="google"] .history-item-btn,
+html[data-theme="bw"] .history-item-btn,
+html:not([data-theme]) .history-item-btn {
+    background-color: #ffffff;
+    border: 1px solid var(--bs-border-color);
+    color: var(--bs-body-color);
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+html[data-theme="google"] .showcase-content,
+html[data-theme="bw"] .showcase-content,
+html:not([data-theme]) .showcase-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+html[data-theme="google"] .showcase-tag,
+html[data-theme="bw"] .showcase-tag,
+html:not([data-theme]) .showcase-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--umd-accent-text);
+    background-color: var(--umd-accent-soft);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.5rem;
+}
+
+html[data-theme="google"] .showcase-tag svg,
+html[data-theme="bw"] .showcase-tag svg,
+html:not([data-theme]) .showcase-tag svg {
+    width: 12px;
+    height: 12px;
+}
+
+html[data-theme="google"] .showcase-title,
+html[data-theme="bw"] .showcase-title,
+html:not([data-theme]) .showcase-title {
+    font-size: 1.12rem;
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+html[data-theme="google"] .showcase-desc,
+html[data-theme="bw"] .showcase-desc,
+html:not([data-theme]) .showcase-desc {
+    font-size: 0.88rem;
+    color: var(--bs-secondary-color);
+    margin-bottom: 0;
+}
+
+/* Footer */
+html[data-theme="google"] .app-footer,
+html[data-theme="bw"] .app-footer,
+html:not([data-theme]) .app-footer {
+    border-top: 1px solid var(--bs-border-color);
+    background-color: var(--umd-surface);
+    padding: 1.15rem 1.5rem;
+    color: var(--bs-secondary-color);
+    font-size: 0.84rem;
+    margin-top: auto;
+}
+
+html[data-theme="google"] .footer-content,
+html[data-theme="bw"] .footer-content,
+html:not([data-theme]) .footer-content {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+html[data-theme="google"] .footer-content p,
+html[data-theme="bw"] .footer-content p,
+html:not([data-theme]) .footer-content p {
+    margin-bottom: 0;
+}
+
+html[data-theme="google"] .footer-links,
+html[data-theme="bw"] .footer-links,
+html:not([data-theme]) .footer-links {
+    display: flex;
+    gap: 0.5rem;
+}
+
+html[data-theme="google"] .footer-vantus-link,
+html[data-theme="google"] .footer-link-item {
+    color: #1a73e8;
+    text-decoration: none;
+}
+
+html[data-theme="bw"] .footer-vantus-link,
+html[data-theme="bw"] .footer-link-item {
+    color: #111111;
+    text-decoration: underline;
+}
+
+/* Toasts */
+html[data-theme="google"] .toast-container,
+html[data-theme="bw"] .toast-container,
+html:not([data-theme]) .toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+html[data-theme="google"] .toast,
+html[data-theme="bw"] .toast,
+html:not([data-theme]) .toast {
+    display: flex !important;
+    align-items: center;
+    gap: 0.65rem;
+    background-color: #202124;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="bw"] .toast {
+    background-color: #000000;
+}
+
+/* Header Theme Switcher & Admin Button (Google + B&N + Neon) */
+.theme-switcher-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.admin-trigger-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #1e8e3e;
+    display: inline-block;
+}
+
+.status-dot.warn {
+    background-color: #f9ab00;
+}
+
+.status-dot.err {
+    background-color: #d93025;
+}
+
+html[data-theme="bw"] .status-dot {
+    background-color: #111111;
+}
+
+/* --------------------------------------------------------------------------
+   ADMIN MODAL (Works across Google, B&N, and Neon themes)
+   -------------------------------------------------------------------------- */
+.umd-admin-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.umd-admin-dialog {
+    width: 100%;
+    max-width: 960px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #ffffff;
+    color: #202124;
+    border: 1px solid #dadce0;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="bw"] .umd-admin-dialog {
+    border: 2px solid #000000;
+    color: #0a0a0a;
+}
+
+.umd-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #dadce0;
+    background-color: #f8f9fa;
+}
+
+.umd-admin-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.umd-admin-body {
+    padding: 1.25rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.umd-admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+}
+
+.umd-stat-card {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 0.85rem;
+    background-color: #f8f9fa;
+}
+
+.umd-stat-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #5f6368;
+    margin-bottom: 0.25rem;
+}
+
+.umd-stat-value {
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: var(--umd-mono, monospace);
+}
+
+.umd-stat-sub {
+    font-size: 0.76rem;
+    color: #5f6368;
+    margin-top: 0.2rem;
+    word-break: break-all;
+}
+
+.umd-admin-panel {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 1rem;
+    background-color: #ffffff;
+}
+
+.umd-platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.65rem;
+}
+
+.umd-platform-item {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 0.65rem 0.8rem;
+    background-color: #f8f9fa;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.umd-extractor-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 0.5rem;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.umd-extractor-chip {
+    font-family: var(--umd-mono, monospace);
+    font-size: 0.74rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 4px;
+    background-color: #ffffff;
+    border: 1px solid #dadce0;
+    color: #202124;
+}
+
+.umd-log-box {
+    font-family: var(--umd-mono, monospace);
+    font-size: 0.75rem;
+    background-color: #f8f9fa;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 0.75rem;
+    max-height: 160px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    line-height: 1.5;
+}
+
+/* --------------------------------------------------------------------------
+   3. NEON THEME COMPATIBILITY (only styles new header controls + Admin modal)
+   -------------------------------------------------------------------------- */
+html[data-theme="neon"] .umd-header-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+html[data-theme="neon"] .umd-theme-select,
+html[data-theme="neon"] .umd-admin-open-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-family: var(--font-main);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+html[data-theme="neon"] .umd-theme-select:hover,
+html[data-theme="neon"] .umd-admin-open-btn:hover {
+    background: rgba(99, 102, 241, 0.28);
+    border-color: rgba(56, 189, 248, 0.5);
+}
+
+html[data-theme="neon"] .umd-theme-dropdown {
+    position: relative;
+}
+
+html[data-theme="neon"] .umd-theme-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 190px;
+    background: #121826;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 0.35rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    z-index: 1070;
+    display: none;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+html[data-theme="neon"] .umd-theme-menu.show {
+    display: flex;
+}
+
+html[data-theme="neon"] .umd-theme-option {
+    background: transparent;
+    border: none;
+    color: #e2e8f0;
+    text-align: left;
+    padding: 0.45rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    cursor: pointer;
+}
+
+html[data-theme="neon"] .umd-theme-option:hover,
+html[data-theme="neon"] .umd-theme-option.active {
+    background: rgba(99, 102, 241, 0.3);
+    color: #ffffff;
+}
+
+html[data-theme="neon"] .umd-admin-dialog {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+html[data-theme="neon"] .umd-admin-header {
+    background-color: #111827;
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="neon"] .umd-stat-card,
+html[data-theme="neon"] .umd-admin-panel,
+html[data-theme="neon"] .umd-platform-item,
+html[data-theme="neon"] .umd-extractor-tags,
+html[data-theme="neon"] .umd-log-box {
+    background-color: rgba(15, 23, 42, 0.85);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+}
+
+html[data-theme="neon"] .umd-extractor-chip {
+    background-color: #1e293b;
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #e2e8f0;
+}
+
+html[data-theme="neon"] .umd-stat-label,
+html[data-theme="neon"] .umd-stat-sub {
+    color: #94a3b8;
+}
+
+html[data-theme="neon"] .umd-admin-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(99, 102, 241, 0.25);
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+html[data-theme="neon"] .umd-admin-btn-outline {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="neon"] .umd-admin-input {
+    background: #090d16;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.88rem;
+}
+
+html[data-theme="neon"] .umd-badge-ok {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+html[data-theme="neon"] .umd-badge-warn {
+    background: rgba(245, 158, 11, 0.2);
+    color: #fcd34d;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+html[data-theme="neon"] .umd-badge-err {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+/* Scoped Bootstrap-utility compatibility inside Neon theme (when Bootstrap CSS is disabled) */
+html[data-theme="neon"] .umd-admin-modal .d-flex {
+    display: flex;
+}
+
+html[data-theme="neon"] .umd-admin-modal .d-inline-flex {
+    display: inline-flex;
+}
+
+html[data-theme="neon"] .umd-admin-modal .d-block {
+    display: block;
+}
+
+html[data-theme="neon"] .umd-admin-modal .flex-wrap {
+    flex-wrap: wrap;
+}
+
+html[data-theme="neon"] .umd-admin-modal .justify-content-between {
+    justify-content: space-between;
+}
+
+html[data-theme="neon"] .umd-admin-modal .align-items-center {
+    align-items: center;
+}
+
+html[data-theme="neon"] .umd-admin-modal .flex-grow-1 {
+    flex: 1 1 auto;
+}
+
+html[data-theme="neon"] .umd-admin-modal .gap-1 {
+    gap: 0.25rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .gap-2 {
+    gap: 0.5rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .mb-1 {
+    margin-bottom: 0.25rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .mb-2 {
+    margin-bottom: 0.5rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .mb-3 {
+    margin-bottom: 1rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .mt-2 {
+    margin-top: 0.5rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .text-secondary {
+    color: #94a3b8;
+}
+
+/* Responsive adjustments for Google & B&N */
+@media (max-width: 768px) {
+    html[data-theme="google"] .video-preview-grid,
+    html[data-theme="bw"] .video-preview-grid,
+    html:not([data-theme]) .video-preview-grid {
+        grid-template-columns: 1fr;
+    }
+    html[data-theme="google"] .action-footer,
+    html[data-theme="bw"] .action-footer,
+    html:not([data-theme]) .action-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* ==========================================================================
+   4. GOOGLE MULTI-COLOR SOLID ACCENTS (ZERO GRADIENTS)
+   ========================================================================== */
+.google-color-strip,
+.google-dots {
+    display: none;
+}
+
+html[data-theme="google"] .google-color-strip,
+html:not([data-theme]) .google-color-strip {
+    display: flex;
+    width: 100%;
+    height: 4px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+}
+
+html[data-theme="google"] .google-color-strip span,
+html:not([data-theme]) .google-color-strip span {
+    flex: 1;
+    height: 100%;
+}
+
+.gc-blue { background-color: #4285f4; }
+.gc-red { background-color: #ea4335; }
+.gc-yellow { background-color: #fbbc05; }
+.gc-green { background-color: #34a853; }
+
+html[data-theme="google"] .g-blue,
+html:not([data-theme]) .g-blue { color: #4285f4; }
+html[data-theme="google"] .g-red,
+html:not([data-theme]) .g-red { color: #ea4335; }
+html[data-theme="google"] .g-green,
+html:not([data-theme]) .g-green { color: #34a853; }
+
+html[data-theme="google"] .google-dots,
+html:not([data-theme]) .google-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+
+html[data-theme="google"] .google-dots i,
+html:not([data-theme]) .google-dots i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.gd-blue { background-color: #4285f4; }
+.gd-red { background-color: #ea4335; }
+.gd-yellow { background-color: #fbbc05; }
+.gd-green { background-color: #34a853; }
+
+html[data-theme="google"] .logo-img-wrap,
+html:not([data-theme]) .logo-img-wrap {
+    border-color: #d2e3fc;
+    background-color: #e8f0fe;
+}
+
+/* Google card solid color border accents */
+html[data-theme="google"] .video-info-card,
+html:not([data-theme]) .video-info-card {
+    border-left: 4px solid #ea4335;
+}
+
+html[data-theme="google"] .download-config-card,
+html:not([data-theme]) .download-config-card {
+    border-left: 4px solid #4285f4;
+}
+
+html[data-theme="google"] .umd-music-results-card,
+html:not([data-theme]) .umd-music-results-card {
+    border-left: 4px solid #34a853;
+}
+
+html[data-theme="google"] .progress-card,
+html:not([data-theme]) .progress-card {
+    border-left: 4px solid #4285f4;
+}
+
+html[data-theme="google"] .history-card,
+html:not([data-theme]) .history-card {
+    border-left: 4px solid #34a853;
+}
+
+html[data-theme="google"] .vantus-showcase-card,
+html:not([data-theme]) .vantus-showcase-card {
+    border-left: 4px solid #fbbc05;
+}
+
+html[data-theme="google"] .showcase-tag,
+html:not([data-theme]) .showcase-tag {
+    background-color: #fef7e0;
+    color: #b06000;
+    border: 1px solid #fde293;
+}
+
+/* Google quality tabs colored per tab */
+html[data-theme="google"] #tab-btn-quick.active,
+html:not([data-theme]) #tab-btn-quick.active {
+    background-color: #e8f0fe;
+    color: #1967d2;
+    border: 1px solid #d2e3fc;
+}
+
+html[data-theme="google"] #tab-btn-video.active,
+html:not([data-theme]) #tab-btn-video.active {
+    background-color: #fce8e6;
+    color: #c5221f;
+    border: 1px solid #fad2cf;
+}
+
+html[data-theme="google"] #tab-btn-audio.active,
+html:not([data-theme]) #tab-btn-audio.active {
+    background-color: #e6f4ea;
+    color: #137333;
+    border: 1px solid #ceead6;
+}
+
+/* Google 4-color top borders on metrics & admin stats */
+html[data-theme="google"] .metric-box-blue,
+html:not([data-theme]) .metric-box-blue,
+html[data-theme="google"] .umd-stat-blue,
+html:not([data-theme]) .umd-stat-blue {
+    border-top: 3px solid #4285f4;
+}
+
+html[data-theme="google"] .metric-box-red,
+html:not([data-theme]) .metric-box-red,
+html[data-theme="google"] .umd-stat-red,
+html:not([data-theme]) .umd-stat-red {
+    border-top: 3px solid #ea4335;
+}
+
+html[data-theme="google"] .metric-box-yellow,
+html:not([data-theme]) .metric-box-yellow,
+html[data-theme="google"] .umd-stat-yellow,
+html:not([data-theme]) .umd-stat-yellow {
+    border-top: 3px solid #fbbc05;
+}
+
+html[data-theme="google"] .metric-box-green,
+html:not([data-theme]) .metric-box-green,
+html[data-theme="google"] .umd-stat-green,
+html:not([data-theme]) .umd-stat-green {
+    border-top: 3px solid #34a853;
+}
+
+/* Google solid metadata pills */
+html[data-theme="google"] .umd-tag-blue,
+html:not([data-theme]) .umd-tag-blue {
+    background-color: #e8f0fe;
+    border-color: #d2e3fc;
+    color: #1967d2;
+}
+
+html[data-theme="google"] .umd-tag-red,
+html:not([data-theme]) .umd-tag-red {
+    background-color: #fce8e6;
+    border-color: #fad2cf;
+    color: #c5221f;
+}
+
+html[data-theme="google"] .umd-tag-yellow,
+html:not([data-theme]) .umd-tag-yellow {
+    background-color: #fef7e0;
+    border-color: #fde293;
+    color: #b06000;
+}
+
+html[data-theme="google"] .umd-tag-green,
+html:not([data-theme]) .umd-tag-green {
+    background-color: #e6f4ea;
+    border-color: #ceead6;
+    color: #137333;
+}
+
+html[data-theme="google"] .umd-btn-music-search,
+html:not([data-theme]) .umd-btn-music-search {
+    background-color: #1e8e3e;
+    border-color: #1e8e3e;
+}
+
+html[data-theme="google"] .umd-btn-music-search:hover,
+html:not([data-theme]) .umd-btn-music-search:hover {
+    background-color: #137333;
+    border-color: #137333;
+}
+
+/* ==========================================================================
+   5. MODE SWITCHER (URL vs MUSIC SEARCH) - ALL THEMES
+   ========================================================================== */
+.umd-mode-switcher {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background-color: var(--umd-surface-alt, rgba(255, 255, 255, 0.06));
+    border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.14));
+    margin: 0 auto 1.35rem;
+}
+
+.umd-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--bs-secondary-color, #94a3b8);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme="google"] .umd-mode-btn.active,
+html:not([data-theme]) .umd-mode-btn.active {
+    background-color: #ffffff;
+    color: #1967d2;
+    border-color: #d2e3fc;
+    box-shadow: 0 1px 2px rgba(60, 64, 67, 0.12);
+}
+
+html[data-theme="google"] .umd-mode-btn-music.active,
+html:not([data-theme]) .umd-mode-btn-music.active {
+    color: #137333;
+    border-color: #ceead6;
+}
+
+html[data-theme="bw"] .umd-mode-btn.active {
+    background-color: #111111;
+    color: #ffffff;
+}
+
+html[data-theme="neon"] .umd-mode-btn.active {
+    background: rgba(99, 102, 241, 0.3);
+    color: #ffffff;
+    border-color: rgba(56, 189, 248, 0.45);
+}
+
+/* ==========================================================================
+   6. MUSIC SEARCH RESULTS & METADATA EDITOR - ALL THEMES
+   ========================================================================== */
+.umd-music-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.umd-music-card {
+    border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.12));
+    border-radius: 10px;
+    padding: 0.9rem;
+    background-color: var(--umd-surface, rgba(15, 23, 42, 0.65));
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.umd-music-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.umd-music-main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 240px;
+    flex: 1;
+}
+
+.umd-music-cover-wrap {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background-color: #111827;
+    border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.14));
+}
+
+.umd-music-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.umd-music-duration {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    background: rgba(0, 0, 0, 0.82);
+    color: #ffffff;
+    font-family: var(--umd-mono, monospace);
+    font-size: 0.66rem;
+    padding: 0.08rem 0.35rem;
+    border-radius: 4px;
+}
+
+.umd-music-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.umd-music-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bs-body-color, #ffffff);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.umd-music-artist {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--bs-primary, #38bdf8);
+}
+
+.umd-music-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--bs-secondary-color, #94a3b8);
+}
+
+.umd-music-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.18));
+    background-color: #ffffff;
+    color: #3c4043;
+}
+
+html[data-theme="google"] .umd-music-badge-matched,
+html:not([data-theme]) .umd-music-badge-matched {
+    background-color: #e6f4ea;
+    border-color: #ceead6;
+    color: #137333;
+}
+
+html[data-theme="neon"] .umd-music-badge {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+}
+
+.umd-music-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.umd-music-fmt-select {
+    padding: 0.35rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.2));
+    background-color: #ffffff;
+    color: #202124;
+    font-size: 0.82rem;
+    font-weight: 500;
+}
+
+html[data-theme="neon"] .umd-music-fmt-select {
+    background-color: #090d16;
+    color: #ffffff;
+}
+
+.umd-music-tag-editor {
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--bs-border-color, rgba(255, 255, 255, 0.14));
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.6rem;
+}
+
+.umd-music-tag-field label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #94a3b8);
+    margin-bottom: 0.2rem;
+}
+
+html[data-theme="neon"] .umd-music-results-card {
+    padding: 1.75rem;
+}
+
+/* ==========================================================================
+   7. ADMIN AUTH GATE & PASSWORD CHANGE - ALL THEMES
+   ========================================================================== */
+.umd-auth-gate {
+    max-width: 440px;
+    margin: 1rem auto;
+    padding: 1.75rem;
+    text-align: center;
+}
+
+.umd-auth-icon-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    margin: 0 auto 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--umd-accent-soft, rgba(99, 102, 241, 0.2));
+    color: var(--bs-primary, #38bdf8);
+    border: 1px solid var(--bs-border-color, rgba(255, 255, 255, 0.16));
+}
+
+.umd-auth-heading {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.umd-auth-form {
+    text-align: left;
+}
+
+.umd-change-pass-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.55rem;
+    align-items: center;
+}
+
+html[data-theme="neon"] .umd-admin-btn-danger {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+}
+
+html[data-theme="neon"] .umd-admin-modal .w-100 {
+    width: 100%;
+    justify-content: center;
+}
+
+html[data-theme="neon"] .umd-admin-modal .mt-3 {
+    margin-top: 1rem;
+}
+
+html[data-theme="neon"] .umd-admin-modal .text-center {
+    text-align: center;
+}
+
+

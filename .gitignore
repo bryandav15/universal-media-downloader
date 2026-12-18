@@ -34,6 +34,7 @@ build/
 
 ### Media / Temp Downloads ###
 downloads/
+config/
 *.mp4
 *.webm
 *.m4a

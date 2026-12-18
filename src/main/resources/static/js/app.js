@@ -1,6 +1,6 @@
 /**
  * VANTUS UMD - Universal Media Downloader
- * Direct Browser Download & Real-Time Processing Engine
+ * Direct Browser Download, Theme Switcher (Google / B&N / Neon) & yt-dlp Admin Panel
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -17,10 +17,70 @@ document.addEventListener('DOMContentLoaded', () => {
         activeTaskId: null,
         activeSse: null,
         lastCompletedFilename: null,
-        recentDownloads: []
+        recentDownloads: [],
+        theme: localStorage.getItem('vantus_theme') || 'google'
     };
 
+    // Theme Elements
+    const bootstrapCss = document.getElementById('bootstrap-css');
+    const legacyNeonCss = document.getElementById('legacy-neon-css');
+    const themeMetaColor = document.querySelector('meta[name="theme-color"]');
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    const themeMenu = document.getElementById('theme-menu');
+    const currentThemeLabel = document.getElementById('current-theme-label');
+    const themeOptions = document.querySelectorAll('[data-theme-choice]');
+
+    const THEME_LABELS = {
+        google: 'Estilo: Google',
+        bw: 'Estilo: Blanco y Negro',
+        neon: 'Estilo: VANTUS Neon'
+    };
+
+    function applyTheme(theme) {
+        const validTheme = (theme === 'bw' || theme === 'neon') ? theme : 'google';
+        state.theme = validTheme;
+        localStorage.setItem('vantus_theme', validTheme);
+        document.documentElement.setAttribute('data-theme', validTheme);
+
+        if (bootstrapCss) bootstrapCss.disabled = (validTheme === 'neon');
+        if (legacyNeonCss) legacyNeonCss.disabled = (validTheme !== 'neon');
+        if (themeMetaColor) {
+            themeMetaColor.setAttribute('content', validTheme === 'neon' ? '#090d16' : '#ffffff');
+        }
+        if (currentThemeLabel) {
+            currentThemeLabel.textContent = THEME_LABELS[validTheme] || THEME_LABELS.google;
+        }
+        themeOptions.forEach(opt => {
+            opt.classList.toggle('active', opt.getAttribute('data-theme-choice') === validTheme);
+        });
+    }
+
+    applyTheme(state.theme);
+
+    if (btnThemeToggle && themeMenu) {
+        btnThemeToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            themeMenu.classList.toggle('show');
+        });
+        themeOptions.forEach(opt => {
+            opt.addEventListener('click', () => {
+                applyTheme(opt.getAttribute('data-theme-choice'));
+                themeMenu.classList.remove('show');
+            });
+        });
+        document.addEventListener('click', (e) => {
+            if (!themeMenu.contains(e.target) && e.target !== btnThemeToggle) {
+                themeMenu.classList.remove('show');
+            }
+        });
+    }
+
     // DOM Elements
+    const modeBtnUrl = document.getElementById('mode-btn-url');
+    const modeBtnMusic = document.getElementById('mode-btn-music');
+    const modePanelUrl = document.getElementById('mode-panel-url');
+    const modePanelMusic = document.getElementById('mode-panel-music');
+
     const urlForm = document.getElementById('url-form');
     const urlInput = document.getElementById('video-url-input');
     const btnPaste = document.getElementById('btn-paste');
@@ -28,10 +88,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnAnalyze = document.getElementById('btn-analyze');
     const analyzeSpinner = document.getElementById('analyze-spinner');
 
+    const musicSearchForm = document.getElementById('music-search-form');
+    const musicQueryInput = document.getElementById('music-query-input');
+    const btnMusicSearch = document.getElementById('btn-music-search');
+    const musicSearchSpinner = document.getElementById('music-search-spinner');
+    const musicResultsSection = document.getElementById('music-results-section');
+    const musicResultsHeading = document.getElementById('music-results-heading');
+    const musicResultsList = document.getElementById('music-results-list');
+
     const loadingState = document.getElementById('analysis-loading-state');
+    const loadingTitleText = document.getElementById('loading-title-text');
+    const loadingSubtitleText = document.getElementById('loading-subtitle-text');
     const resultsContainer = document.getElementById('video-results-container');
     const errorBanner = document.getElementById('analysis-error-banner');
     const errorText = document.getElementById('analysis-error-text');
+    const urlAudioEmbedMeta = document.getElementById('url-audio-embed-meta');
 
     // Video Info Elements
     const thumbImg = document.getElementById('video-thumb-img');
@@ -66,7 +137,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const metricFilename = document.getElementById('metric-filename');
 
     const fileSavedBanner = document.getElementById('file-saved-location-banner');
-    const savedExactPath = document.getElementById('saved-exact-path');
     const completedActionsRow = document.getElementById('completed-actions-row');
     const btnRedownload = document.getElementById('btn-redownload-file');
     const btnDownloadAnother = document.getElementById('btn-download-another');
@@ -157,6 +227,215 @@ document.addEventListener('DOMContentLoaded', () => {
         urlInput.focus();
     });
 
+    function switchHeroMode(mode) {
+        const isMusic = mode === 'music';
+        if (modeBtnUrl) {
+            modeBtnUrl.classList.toggle('active', !isMusic);
+            modeBtnUrl.setAttribute('aria-selected', String(!isMusic));
+        }
+        if (modeBtnMusic) {
+            modeBtnMusic.classList.toggle('active', isMusic);
+            modeBtnMusic.setAttribute('aria-selected', String(isMusic));
+        }
+        if (modePanelUrl) modePanelUrl.classList.toggle('hidden', isMusic);
+        if (modePanelMusic) modePanelMusic.classList.toggle('hidden', !isMusic);
+        if (errorBanner) errorBanner.classList.add('hidden');
+        if (isMusic) {
+            if (resultsContainer) resultsContainer.classList.add('hidden');
+            if (musicQueryInput) musicQueryInput.focus();
+        } else {
+            if (musicResultsSection) musicResultsSection.classList.add('hidden');
+            if (urlInput) urlInput.focus();
+        }
+    }
+
+    if (modeBtnUrl) modeBtnUrl.addEventListener('click', () => switchHeroMode('url'));
+    if (modeBtnMusic) modeBtnMusic.addEventListener('click', () => switchHeroMode('music'));
+
+    if (musicSearchForm) {
+        musicSearchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            triggerMusicSearch();
+        });
+    }
+
+    async function triggerMusicSearch() {
+        const query = musicQueryInput ? musicQueryInput.value.trim() : '';
+        if (!query) {
+            showToast('Escribe el nombre de una canción o artista.', 'error');
+            if (musicQueryInput) musicQueryInput.focus();
+            return;
+        }
+
+        if (errorBanner) errorBanner.classList.add('hidden');
+        if (resultsContainer) resultsContainer.classList.add('hidden');
+        if (musicResultsSection) musicResultsSection.classList.add('hidden');
+        if (progressCard) progressCard.classList.add('hidden');
+        setMusicSearchingState(true);
+
+        try {
+            const res = await fetch(`/api/music/search?q=${encodeURIComponent(query)}`);
+            const data = await res.json();
+            if (!res.ok || data.error) {
+                throw new Error(data.error || 'No se pudieron buscar canciones.');
+            }
+            const items = Array.isArray(data.results) ? data.results : [];
+            renderMusicSearchResults(items, data.query || query);
+            if (items.length === 0) {
+                showToast('No se encontraron canciones para esa búsqueda.', 'info');
+            } else {
+                showToast(`Se encontraron ${items.length} resultado(s).`, 'success');
+            }
+        } catch (err) {
+            if (errorBanner && errorText) {
+                errorText.textContent = err.message;
+                errorBanner.classList.remove('hidden');
+            }
+            showToast(err.message, 'error');
+        } finally {
+            setMusicSearchingState(false);
+        }
+    }
+
+    function setMusicSearchingState(loading) {
+        if (btnMusicSearch) btnMusicSearch.disabled = loading;
+        if (musicSearchSpinner) musicSearchSpinner.classList.toggle('hidden', !loading);
+        if (loadingTitleText) {
+            loadingTitleText.textContent = loading
+                ? 'Buscando canciones y metadatos (carátula, artista, álbum)...'
+                : 'Extrayendo calidades disponibles con yt-dlp...';
+        }
+        if (loadingSubtitleText) {
+            loadingSubtitleText.textContent = loading
+                ? 'Consultando catálogo musical y coincidencias de audio en alta calidad.'
+                : 'Analizando streams de video, pistas de audio y formatos del enlace.';
+        }
+        if (loadingState) loadingState.classList.toggle('hidden', !loading);
+    }
+
+    function renderMusicSearchResults(items, query) {
+        if (!musicResultsSection || !musicResultsList) return;
+        musicResultsList.innerHTML = '';
+        if (musicResultsHeading) {
+            musicResultsHeading.textContent = `Resultados para "${query}" (${items.length})`;
+        }
+
+        if (items.length === 0) {
+            musicResultsList.innerHTML = '<p class="umd-stat-sub mb-0">No se encontraron coincidencias. Prueba agregando el artista y el nombre de la canción.</p>';
+            musicResultsSection.classList.remove('hidden');
+            return;
+        }
+
+        items.forEach((track, idx) => {
+            const card = document.createElement('div');
+            card.className = 'umd-music-card';
+            const fallbackThumb = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" fill="%231f2937"><rect width="100%" height="100%"/></svg>';
+            const coverSrc = track.coverUrl || fallbackThumb;
+            const metaParts = [track.album, track.year, track.genre].filter(Boolean).join(' • ');
+
+            card.innerHTML = `
+                <div class="umd-music-row">
+                    <div class="umd-music-main">
+                        <div class="umd-music-cover-wrap">
+                            <img src="${escapeHtml(coverSrc)}" alt="${escapeHtml(track.title)}" class="umd-music-cover">
+                            <span class="umd-music-duration">${escapeHtml(track.durationFormatted || '--:--')}</span>
+                        </div>
+                        <div class="umd-music-info">
+                            <div class="umd-music-title">${escapeHtml(track.title)}</div>
+                            <div class="umd-music-artist">${escapeHtml(track.artist)}</div>
+                            <div class="umd-music-meta">
+                                ${metaParts ? `<span>${escapeHtml(metaParts)}</span>` : ''}
+                                <span class="umd-music-badge ${track.metadataMatched ? 'umd-music-badge-matched' : ''}">${escapeHtml(track.sourceLabel || 'Audio')}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="umd-music-actions">
+                        <select class="umd-music-fmt-select" aria-label="Formato de audio">
+                            <option value="mp3" selected>MP3</option>
+                            <option value="m4a">M4A</option>
+                            <option value="flac">FLAC</option>
+                        </select>
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-music-edit-tags">Editar Tags</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm btn-music-analyze" title="Ver opciones de video o calidades">Video</button>
+                        <button type="button" class="btn btn-primary btn-sm btn-music-download">Descargar</button>
+                    </div>
+                </div>
+                <div class="umd-music-tag-editor hidden">
+                    <div class="umd-music-tag-field">
+                        <label>Título</label>
+                        <input type="text" class="form-control form-control-sm umd-admin-input tag-in-title" value="${escapeHtml(track.title || '')}">
+                    </div>
+                    <div class="umd-music-tag-field">
+                        <label>Artista</label>
+                        <input type="text" class="form-control form-control-sm umd-admin-input tag-in-artist" value="${escapeHtml(track.artist || '')}">
+                    </div>
+                    <div class="umd-music-tag-field">
+                        <label>Álbum</label>
+                        <input type="text" class="form-control form-control-sm umd-admin-input tag-in-album" value="${escapeHtml(track.album || '')}">
+                    </div>
+                    <div class="umd-music-tag-field">
+                        <label>Año</label>
+                        <input type="text" class="form-control form-control-sm umd-admin-input tag-in-year" value="${escapeHtml(track.year || '')}">
+                    </div>
+                    <div class="umd-music-tag-field">
+                        <label>Género</label>
+                        <input type="text" class="form-control form-control-sm umd-admin-input tag-in-genre" value="${escapeHtml(track.genre || '')}">
+                    </div>
+                </div>
+            `;
+
+            const editorEl = card.querySelector('.umd-music-tag-editor');
+            const fmtSelect = card.querySelector('.umd-music-fmt-select');
+            const btnEditTags = card.querySelector('.btn-music-edit-tags');
+            const btnDownloadTrack = card.querySelector('.btn-music-download');
+            const btnAnalyzeVideo = card.querySelector('.btn-music-analyze');
+
+            btnEditTags.addEventListener('click', () => {
+                editorEl.classList.toggle('hidden');
+            });
+
+            btnAnalyzeVideo.addEventListener('click', () => {
+                if (!track.youtubeUrl || track.youtubeUrl.startsWith('ytsearch1:')) {
+                    showToast('Este resultado usa auto-búsqueda de audio directa.', 'info');
+                    return;
+                }
+                switchHeroMode('url');
+                urlInput.value = track.youtubeUrl;
+                btnClear.classList.remove('hidden');
+                triggerAnalysis();
+            });
+
+            btnDownloadTrack.addEventListener('click', () => {
+                const audioFormat = fmtSelect ? fmtSelect.value : 'mp3';
+                const customTitle = card.querySelector('.tag-in-title').value.trim() || track.title;
+                const customArtist = card.querySelector('.tag-in-artist').value.trim() || track.artist;
+                const customAlbum = card.querySelector('.tag-in-album').value.trim();
+                const customYear = card.querySelector('.tag-in-year').value.trim();
+                const customGenre = card.querySelector('.tag-in-genre').value.trim();
+
+                const displayTitle = customArtist ? `${customArtist} - ${customTitle}` : customTitle;
+                executeDownloadRequest({
+                    url: track.youtubeUrl,
+                    formatId: audioFormat,
+                    audioOnly: true,
+                    audioFormat: audioFormat,
+                    embedMetadata: true,
+                    trackTitle: customTitle,
+                    artist: customArtist,
+                    album: customAlbum,
+                    year: customYear,
+                    genre: customGenre,
+                    coverUrl: track.coverUrl || ''
+                }, displayTitle);
+            });
+
+            musicResultsList.appendChild(card);
+        });
+
+        musicResultsSection.classList.remove('hidden');
+        musicResultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
     // Trigger URL Analysis
     async function triggerAnalysis() {
         const url = urlInput.value.trim();
@@ -219,6 +498,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setAnalyzingState(loading) {
+        if (loadingTitleText) {
+            loadingTitleText.textContent = 'Extrayendo calidades disponibles con yt-dlp...';
+        }
+        if (loadingSubtitleText) {
+            loadingSubtitleText.textContent = 'Analizando streams de video, pistas de audio y formatos del enlace.';
+        }
         if (loading) {
             btnAnalyze.disabled = true;
             analyzeSpinner.classList.remove('hidden');
@@ -240,14 +525,10 @@ document.addEventListener('DOMContentLoaded', () => {
         authorSpan.textContent = data.uploader || 'Canal desconocido';
         originalLink.href = data.webpageUrl || urlInput.value;
 
-        // Populate Quick Tab
         renderQuickFormats(data.quickOptions || []);
-        // Populate Full Video Tab
         renderVideoFormats(data.videoFormats || []);
-        // Populate Audio Tab
         renderAudioFormats(data.audioFormats || []);
 
-        // Default selection: First Quick Option (Mejor Calidad)
         if (data.quickOptions && data.quickOptions.length > 0) {
             selectFormat(data.quickOptions[0].formatId, data.quickOptions[0].label, data.quickOptions[0].audioOnly, data.quickOptions[0].ext);
         }
@@ -411,20 +692,33 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const embedMeta = Boolean(state.selectedFormat.audioOnly && (!urlAudioEmbedMeta || urlAudioEmbedMeta.checked));
         const payload = {
             url: state.currentVideo.webpageUrl || urlInput.value.trim(),
             formatId: state.selectedFormat.formatId,
             audioOnly: state.selectedFormat.audioOnly,
-            audioFormat: state.selectedAudioExt
+            audioFormat: state.selectedAudioExt,
+            embedMetadata: embedMeta,
+            trackTitle: embedMeta ? (state.currentVideo.title || '') : '',
+            artist: embedMeta ? (state.currentVideo.uploader || '') : '',
+            coverUrl: embedMeta ? (state.currentVideo.thumbnail || '') : ''
         };
 
-        // Show Progress Card
+        await executeDownloadRequest(payload, state.currentVideo.title);
+    }
+
+    async function executeDownloadRequest(payload, displayTitle) {
+        state.currentVideo = state.currentVideo || { title: displayTitle };
+        if (displayTitle) {
+            state.currentVideo.title = displayTitle;
+        }
+
         progressCard.classList.remove('hidden');
         completedActionsRow.classList.add('hidden');
         fileSavedBanner.classList.add('hidden');
         progressPercentBadge.textContent = '0%';
         progressFillBar.style.width = '0%';
-        progressHeadingTitle.textContent = `Descargando: ${state.currentVideo.title}`;
+        progressHeadingTitle.textContent = `Descargando: ${displayTitle || 'Archivo'}`;
         progressStatusDetail.textContent = 'Iniciando conexión con yt-dlp...';
         metricSpeed.textContent = 'Calculando...';
         metricEta.textContent = '--';
@@ -432,7 +726,7 @@ document.addEventListener('DOMContentLoaded', () => {
         metricFilename.textContent = 'Generando archivo...';
         progressCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-        btnStartDownload.disabled = true;
+        if (btnStartDownload) btnStartDownload.disabled = true;
 
         try {
             const res = await fetch('/api/video/download', {
@@ -450,13 +744,12 @@ document.addEventListener('DOMContentLoaded', () => {
             listenToProgress(data.taskId);
         } catch (err) {
             showToast(err.message, 'error');
-            btnStartDownload.disabled = false;
+            if (btnStartDownload) btnStartDownload.disabled = false;
         }
     }
 
     const completedTaskIds = new Set();
 
-    // Connect to SSE Progress Stream
     function listenToProgress(taskId) {
         if (state.activeSse) {
             state.activeSse.close();
@@ -543,7 +836,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         completedTaskIds.add(taskId);
 
-        // Terminate any ongoing SSE or polling to prevent duplicate events
         if (state.activeSse) {
             state.activeSse.close();
             state.activeSse = null;
@@ -560,7 +852,6 @@ document.addEventListener('DOMContentLoaded', () => {
         progressPercentBadge.textContent = '100%';
         state.lastCompletedFilename = update.filename || 'video.mp4';
 
-        // Show download confirmation banner
         if (fileSavedBanner) {
             fileSavedBanner.classList.remove('hidden');
         }
@@ -568,7 +859,6 @@ document.addEventListener('DOMContentLoaded', () => {
         completedActionsRow.classList.remove('hidden');
         showToast('¡Descarga completada con éxito!', 'success');
 
-        // Automatically trigger native browser download save dialog ONCE
         triggerBrowserDownload(taskId, state.lastCompletedFilename);
 
         addHistoryItem({
@@ -610,11 +900,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     </svg>
                 </div>
                 <div>
-                    <div class="history-item-name">${item.title}</div>
-                    <div class="history-item-meta">${item.size} &bull; ${item.time}</div>
+                    <div class="history-item-name">${escapeHtml(item.title)}</div>
+                    <div class="history-item-meta">${escapeHtml(item.size)} &bull; ${escapeHtml(item.time)}</div>
                 </div>
             </div>
-            <button type="button" class="history-item-btn" title="Descargar nuevamente">
+            <button type="button" class="btn btn-outline-secondary btn-sm history-item-btn" title="Descargar nuevamente">
                 Descargar
             </button>
         `;
@@ -626,26 +916,528 @@ document.addEventListener('DOMContentLoaded', () => {
         historyList.prepend(div);
     }
 
-    // Toast Notifications (Pure SVGs, Zero Emojis)
+    // =========================================================================
+    // ADMIN PANEL: Encrypted Auth Gate + yt-dlp Monitor & Updater
+    // =========================================================================
+    const ADMIN_TOKEN_KEY = 'vantus_admin_token';
+    const adminModal = document.getElementById('admin-modal');
+    const btnOpenAdmin = document.getElementById('btn-open-admin');
+    const btnViewSites = document.getElementById('btn-view-sites');
+    const btnAdminClose = document.getElementById('btn-admin-close');
+    const btnAdminRefresh = document.getElementById('btn-admin-refresh');
+    const btnAdminLogout = document.getElementById('btn-admin-logout');
+    const adminStatusDot = document.getElementById('admin-status-dot');
+
+    // Auth gate elements
+    const adminAuthGate = document.getElementById('admin-auth-gate');
+    const adminAuthHeading = document.getElementById('admin-auth-heading');
+    const adminAuthDesc = document.getElementById('admin-auth-desc');
+    const adminAuthError = document.getElementById('admin-auth-error');
+    const adminAuthErrorText = document.getElementById('admin-auth-error-text');
+    const adminSetupForm = document.getElementById('admin-setup-form');
+    const adminSetupPass = document.getElementById('admin-setup-pass');
+    const adminSetupConfirm = document.getElementById('admin-setup-confirm');
+    const adminLoginForm = document.getElementById('admin-login-form');
+    const adminLoginPass = document.getElementById('admin-login-pass');
+    const adminDashboardContent = document.getElementById('admin-dashboard-content');
+
+    // Change password elements
+    const adminChangePassForm = document.getElementById('admin-change-pass-form');
+    const adminCurPass = document.getElementById('admin-cur-pass');
+    const adminNewPass = document.getElementById('admin-new-pass');
+    const adminNewPassConfirm = document.getElementById('admin-new-pass-confirm');
+    const adminChangePassMsg = document.getElementById('admin-change-pass-msg');
+
+    const adminYtDlpVersion = document.getElementById('admin-ytdlp-version');
+    const adminYtDlpLatest = document.getElementById('admin-ytdlp-latest');
+    const adminCurlStatus = document.getElementById('admin-curl-status');
+    const adminFfmpegStatus = document.getElementById('admin-ffmpeg-status');
+    const adminPythonVersion = document.getElementById('admin-python-version');
+    const adminExtractorCount = document.getElementById('admin-extractor-count');
+    const adminActiveDownloads = document.getElementById('admin-active-downloads');
+    const adminCronSchedule = document.getElementById('admin-cron-schedule');
+    const adminAutoUpdateToggle = document.getElementById('admin-autoupdate-toggle');
+    const btnAdminUpdate = document.getElementById('btn-admin-update');
+    const btnAdminForceUpdate = document.getElementById('btn-admin-force-update');
+    const adminLastCheck = document.getElementById('admin-last-check');
+    const adminLastUpdate = document.getElementById('admin-last-update');
+    const adminUpdateStatus = document.getElementById('admin-update-status');
+    const adminUpdateMessage = document.getElementById('admin-update-message');
+    const adminLogsBox = document.getElementById('admin-logs-box');
+    const adminPlatformsGrid = document.getElementById('admin-platforms-grid');
+    const adminExtractorSearch = document.getElementById('admin-extractor-search');
+    const adminExtractorsList = document.getElementById('admin-extractors-list');
+    const adminExtractorsMatchCount = document.getElementById('admin-extractors-match-count');
+    const adminTestUrlInput = document.getElementById('admin-test-url-input');
+    const btnAdminTestUrl = document.getElementById('btn-admin-test-url');
+    const adminTestUrlResult = document.getElementById('admin-test-url-result');
+
+    let extractorSearchTimer = null;
+
+    function getAdminToken() {
+        return sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
+    }
+
+    function setAdminToken(token) {
+        if (token) {
+            sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
+        } else {
+            sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+        }
+    }
+
+    function adminFetch(url, options = {}) {
+        const headers = Object.assign({}, options.headers || {});
+        const token = getAdminToken();
+        if (token) {
+            headers['X-Admin-Token'] = token;
+        }
+        return fetch(url, Object.assign({}, options, { headers }));
+    }
+
+    function showAuthError(msg) {
+        if (!adminAuthError || !adminAuthErrorText) return;
+        if (msg) {
+            adminAuthErrorText.textContent = msg;
+            adminAuthError.classList.remove('hidden');
+        } else {
+            adminAuthError.classList.add('hidden');
+        }
+    }
+
+    function setAdminView(mode) {
+        // mode: 'setup' | 'login' | 'dashboard'
+        const isDash = mode === 'dashboard';
+        if (adminAuthGate) adminAuthGate.classList.toggle('hidden', isDash);
+        if (adminDashboardContent) adminDashboardContent.classList.toggle('hidden', !isDash);
+        if (btnAdminRefresh) btnAdminRefresh.classList.toggle('hidden', !isDash);
+        if (btnAdminLogout) btnAdminLogout.classList.toggle('hidden', !isDash);
+
+        if (mode === 'setup') {
+            if (adminAuthHeading) adminAuthHeading.textContent = 'Configurar Contraseña de Administrador';
+            if (adminAuthDesc) adminAuthDesc.textContent = 'Es la primera vez que abres el panel. Crea una contraseña; se almacenará cifrada con PBKDF2-HMAC-SHA256.';
+            if (adminSetupForm) adminSetupForm.classList.remove('hidden');
+            if (adminLoginForm) adminLoginForm.classList.add('hidden');
+            if (adminSetupPass) adminSetupPass.focus();
+        } else if (mode === 'login') {
+            if (adminAuthHeading) adminAuthHeading.textContent = 'Panel Admin Protegido';
+            if (adminAuthDesc) adminAuthDesc.textContent = 'Ingresa tu contraseña de administrador para gestionar yt-dlp y los sitios disponibles.';
+            if (adminSetupForm) adminSetupForm.classList.add('hidden');
+            if (adminLoginForm) adminLoginForm.classList.remove('hidden');
+            if (adminLoginPass) adminLoginPass.focus();
+        }
+    }
+
+    async function openAdminModal() {
+        if (!adminModal) return;
+        adminModal.classList.remove('hidden');
+        showAuthError('');
+
+        try {
+            const res = await adminFetch('/api/admin/auth/status');
+            const auth = await res.json();
+            if (auth.authenticated) {
+                setAdminView('dashboard');
+                loadAdminStatus(true);
+                loadExtractors('');
+            } else if (!auth.configured) {
+                setAdminToken('');
+                setAdminView('setup');
+            } else {
+                setAdminToken('');
+                setAdminView('login');
+            }
+        } catch (e) {
+            setAdminView('login');
+            showAuthError('No se pudo verificar el estado de autenticación.');
+        }
+    }
+
+    function closeAdminModal() {
+        if (adminModal) adminModal.classList.add('hidden');
+    }
+
+    if (btnOpenAdmin) btnOpenAdmin.addEventListener('click', openAdminModal);
+    if (btnViewSites) btnViewSites.addEventListener('click', openAdminModal);
+    if (btnAdminClose) btnAdminClose.addEventListener('click', closeAdminModal);
+    if (adminModal) {
+        adminModal.addEventListener('click', (e) => {
+            if (e.target === adminModal) closeAdminModal();
+        });
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && adminModal && !adminModal.classList.contains('hidden')) {
+            closeAdminModal();
+        }
+    });
+
+    if (adminSetupForm) {
+        adminSetupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showAuthError('');
+            const password = adminSetupPass ? adminSetupPass.value : '';
+            const confirmPassword = adminSetupConfirm ? adminSetupConfirm.value : '';
+            try {
+                const res = await fetch('/api/admin/auth/setup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password, confirmPassword })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showAuthError(data.error || 'No se pudo configurar la contraseña.');
+                    return;
+                }
+                setAdminToken(data.token);
+                if (adminSetupPass) adminSetupPass.value = '';
+                if (adminSetupConfirm) adminSetupConfirm.value = '';
+                setAdminView('dashboard');
+                showToast(data.message || 'Contraseña cifrada guardada.', 'success');
+                loadAdminStatus(true);
+                loadExtractors('');
+            } catch (err) {
+                showAuthError('Error de conexión con el servidor.');
+            }
+        });
+    }
+
+    if (adminLoginForm) {
+        adminLoginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showAuthError('');
+            const password = adminLoginPass ? adminLoginPass.value : '';
+            try {
+                const res = await fetch('/api/admin/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.ok) {
+                    showAuthError(data.error || 'Contraseña incorrecta.');
+                    return;
+                }
+                setAdminToken(data.token);
+                if (adminLoginPass) adminLoginPass.value = '';
+                setAdminView('dashboard');
+                showToast('Sesión iniciada en el panel admin.', 'success');
+                loadAdminStatus(true);
+                loadExtractors('');
+            } catch (err) {
+                showAuthError('Error de conexión con el servidor.');
+            }
+        });
+    }
+
+    if (btnAdminLogout) {
+        btnAdminLogout.addEventListener('click', async () => {
+            try {
+                await adminFetch('/api/admin/auth/logout', { method: 'POST' });
+            } catch (ignored) {}
+            setAdminToken('');
+            showAuthError('');
+            setAdminView('login');
+            showToast('Sesión de administrador cerrada.', 'info');
+        });
+    }
+
+    if (adminChangePassForm) {
+        adminChangePassForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (adminChangePassMsg) adminChangePassMsg.textContent = '';
+            try {
+                const res = await adminFetch('/api/admin/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        currentPassword: adminCurPass ? adminCurPass.value : '',
+                        newPassword: adminNewPass ? adminNewPass.value : '',
+                        confirmPassword: adminNewPassConfirm ? adminNewPassConfirm.value : ''
+                    })
+                });
+                const data = await res.json();
+                if (res.status === 401 && data.unauthorized) {
+                    setAdminToken('');
+                    setAdminView('login');
+                    showAuthError(data.error);
+                    return;
+                }
+                if (!res.ok || !data.ok) {
+                    if (adminChangePassMsg) adminChangePassMsg.textContent = data.error || 'No se pudo cambiar la contraseña.';
+                    showToast(data.error || 'No se pudo cambiar la contraseña.', 'error');
+                    return;
+                }
+                if (data.token) setAdminToken(data.token);
+                if (adminCurPass) adminCurPass.value = '';
+                if (adminNewPass) adminNewPass.value = '';
+                if (adminNewPassConfirm) adminNewPassConfirm.value = '';
+                if (adminChangePassMsg) adminChangePassMsg.textContent = data.message || 'Contraseña actualizada.';
+                showToast('Contraseña actualizada y cifrada correctamente.', 'success');
+            } catch (err) {
+                if (adminChangePassMsg) adminChangePassMsg.textContent = 'Error de conexión.';
+            }
+        });
+    }
+
+    if (btnAdminRefresh) {
+        btnAdminRefresh.addEventListener('click', () => {
+            loadAdminStatus(true);
+            loadExtractors(adminExtractorSearch ? adminExtractorSearch.value : '', true);
+        });
+    }
+
+    if (adminAutoUpdateToggle) {
+        adminAutoUpdateToggle.addEventListener('change', async () => {
+            try {
+                const res = await adminFetch('/api/admin/auto-update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled: adminAutoUpdateToggle.checked })
+                });
+                if (res.status === 401) {
+                    setAdminToken('');
+                    setAdminView('login');
+                    return;
+                }
+                if (res.ok) {
+                    showToast(`Auto-actualización ${adminAutoUpdateToggle.checked ? 'activada' : 'desactivada'}.`, 'info');
+                    loadAdminStatus(false);
+                }
+            } catch (e) {
+                showToast('No se pudo cambiar la configuración del cron.', 'error');
+            }
+        });
+    }
+
+    async function runAdminUpdate(force) {
+        if (btnAdminUpdate) btnAdminUpdate.disabled = true;
+        if (btnAdminForceUpdate) btnAdminForceUpdate.disabled = true;
+        if (adminUpdateMessage) adminUpdateMessage.textContent = 'Actualizando yt-dlp y curl-cffi con pip... esto puede tardar unos segundos.';
+        try {
+            const res = await adminFetch(`/api/admin/update?force=${force ? 'true' : 'false'}`, { method: 'POST' });
+            if (res.status === 401) {
+                setAdminToken('');
+                setAdminView('login');
+                return;
+            }
+            const data = await res.json();
+            if (data.started === false) {
+                showToast(data.message || 'Ya hay una verificación o actualización en curso.', 'info');
+                loadAdminStatus(false);
+                return;
+            }
+            renderAdminStatus(data);
+            loadExtractors(adminExtractorSearch ? adminExtractorSearch.value : '', true);
+            showToast(data.lastUpdateMessage || 'Proceso de actualización finalizado.', data.lastUpdateStatus === 'ERROR' ? 'error' : 'success');
+        } catch (e) {
+            showToast('Error al ejecutar actualización de yt-dlp.', 'error');
+        } finally {
+            if (btnAdminUpdate) btnAdminUpdate.disabled = false;
+            if (btnAdminForceUpdate) btnAdminForceUpdate.disabled = false;
+        }
+    }
+
+    if (btnAdminUpdate) btnAdminUpdate.addEventListener('click', () => runAdminUpdate(false));
+    if (btnAdminForceUpdate) btnAdminForceUpdate.addEventListener('click', () => runAdminUpdate(true));
+
+    if (adminExtractorSearch) {
+        adminExtractorSearch.addEventListener('input', () => {
+            clearTimeout(extractorSearchTimer);
+            extractorSearchTimer = setTimeout(() => {
+                loadExtractors(adminExtractorSearch.value, false);
+            }, 220);
+        });
+    }
+
+    if (btnAdminTestUrl) {
+        btnAdminTestUrl.addEventListener('click', async () => {
+            const testUrl = adminTestUrlInput ? adminTestUrlInput.value.trim() : '';
+            if (!testUrl) {
+                showToast('Ingresa una URL para probar.', 'error');
+                return;
+            }
+            btnAdminTestUrl.disabled = true;
+            if (adminTestUrlResult) adminTestUrlResult.textContent = 'Probando extracción en vivo...';
+            try {
+                const res = await adminFetch('/api/admin/test-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: testUrl })
+                });
+                if (res.status === 401) {
+                    setAdminToken('');
+                    setAdminView('login');
+                    return;
+                }
+                const data = await res.json();
+                if (data.ok) {
+                    adminTestUrlResult.innerHTML = `<span class="badge text-bg-success umd-badge-ok">DISPONIBLE</span> Extractor: <strong>${escapeHtml(data.extractor)}</strong> &bull; Título: ${escapeHtml(data.title)} &bull; Formatos: ${data.formatsCount} (${data.elapsedMs} ms)`;
+                } else {
+                    adminTestUrlResult.innerHTML = `<span class="badge text-bg-danger umd-badge-err">FALLÓ</span> ${escapeHtml(data.error || 'No se pudo extraer.')} (${data.elapsedMs || 0} ms)`;
+                }
+            } catch (e) {
+                if (adminTestUrlResult) adminTestUrlResult.textContent = 'Error de conexión con el servidor.';
+            } finally {
+                btnAdminTestUrl.disabled = false;
+            }
+        });
+    }
+
+    if (adminTestUrlInput && btnAdminTestUrl) {
+        adminTestUrlInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                btnAdminTestUrl.click();
+            }
+        });
+    }
+
+    async function loadAdminStatus(refresh) {
+        try {
+            const res = await adminFetch(`/api/admin/status?refresh=${refresh ? 'true' : 'false'}`);
+            if (res.status === 401) {
+                setAdminToken('');
+                setAdminView('login');
+                return;
+            }
+            if (!res.ok) return;
+            const data = await res.json();
+            renderAdminStatus(data);
+        } catch (ignored) {}
+    }
+
+    async function loadPublicHealthBadge() {
+        try {
+            const res = await fetch('/api/admin/auth/badge');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (adminStatusDot) {
+                adminStatusDot.classList.remove('warn', 'err');
+                if (!data.ytDlpInstalled) adminStatusDot.classList.add('err');
+                else if (data.updateAvailable || !data.curlCffiInstalled) adminStatusDot.classList.add('warn');
+            }
+        } catch (ignored) {}
+    }
+
+    function renderAdminStatus(data) {
+        if (!data) return;
+        if (adminStatusDot) {
+            adminStatusDot.classList.remove('warn', 'err');
+            if (!data.ytDlpInstalled) adminStatusDot.classList.add('err');
+            else if (data.updateAvailable || !data.curlCffiInstalled) adminStatusDot.classList.add('warn');
+        }
+
+        if (adminYtDlpVersion) adminYtDlpVersion.textContent = data.ytDlpVersion || '--';
+        if (adminYtDlpLatest) {
+            const badge = data.updateAvailable ? ' (Nueva versión disponible)' : ' (Al día)';
+            adminYtDlpLatest.textContent = `Última estable PyPI: ${data.latestStableVersion || '--'}${data.latestStableVersion && data.latestStableVersion !== 'Desconocida' ? badge : ''}`;
+        }
+        if (adminCurlStatus) {
+            adminCurlStatus.textContent = data.curlCffiInstalled ? `Activo (${data.curlCffiVersion})` : 'No instalado';
+        }
+        if (adminFfmpegStatus) {
+            adminFfmpegStatus.textContent = data.ffmpegAvailable ? 'Disponible' : 'No detectado';
+        }
+        if (adminPythonVersion) adminPythonVersion.textContent = data.pythonVersion || '--';
+        if (adminExtractorCount) adminExtractorCount.textContent = `${data.extractorCount || 0} extractores`;
+        if (adminActiveDownloads) adminActiveDownloads.textContent = `Descargas activas: ${data.activeDownloads || 0}`;
+        if (adminCronSchedule) adminCronSchedule.textContent = `Programación: ${data.cronSchedule || '--'}`;
+        if (adminAutoUpdateToggle) adminAutoUpdateToggle.checked = !!data.autoUpdateEnabled;
+        if (adminLastCheck) adminLastCheck.textContent = data.lastCheckTime || '--';
+        if (adminLastUpdate) adminLastUpdate.textContent = data.lastUpdateTime || '--';
+        if (adminUpdateStatus) adminUpdateStatus.textContent = data.lastUpdateStatus || '--';
+        if (adminUpdateMessage) adminUpdateMessage.textContent = data.lastUpdateMessage || '';
+
+        if (adminLogsBox) {
+            const logs = Array.isArray(data.logs) && data.logs.length > 0 ? data.logs.join('\n') : 'Sin registros todavía.';
+            adminLogsBox.textContent = logs;
+        }
+
+        if (adminPlatformsGrid && Array.isArray(data.platforms)) {
+            adminPlatformsGrid.innerHTML = '';
+            data.platforms.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'umd-platform-item';
+                let badgeClass = 'text-bg-success umd-badge-ok';
+                let statusText = 'Disponible';
+                if (p.status === 'REQUIERE_CURL_CFFI') {
+                    badgeClass = 'text-bg-warning umd-badge-warn';
+                    statusText = 'Falta curl-cffi';
+                } else if (p.status !== 'DISPONIBLE') {
+                    badgeClass = 'text-bg-danger umd-badge-err';
+                    statusText = 'No disponible';
+                }
+                div.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center gap-1">
+                        <strong style="font-size:0.88rem;">${escapeHtml(p.name)}</strong>
+                        <span class="badge ${badgeClass}">${statusText}</span>
+                    </div>
+                    <small class="umd-stat-sub" style="margin-top:0;">${p.extractorsFound} extractor(es) &bull; ${escapeHtml(p.note)}</small>
+                `;
+                adminPlatformsGrid.appendChild(div);
+            });
+        }
+    }
+
+    async function loadExtractors(query, refresh = false) {
+        try {
+            const params = new URLSearchParams({ q: query || '', refresh: refresh ? 'true' : 'false', limit: '150' });
+            const res = await adminFetch(`/api/admin/extractors?${params.toString()}`);
+            if (res.status === 401) {
+                setAdminToken('');
+                setAdminView('login');
+                return;
+            }
+            if (!res.ok) return;
+            const data = await res.json();
+            if (adminExtractorsMatchCount) {
+                adminExtractorsMatchCount.textContent = `${data.totalMatches || 0} de ${data.totalExtractors || 0}`;
+            }
+            if (adminExtractorsList) {
+                adminExtractorsList.innerHTML = '';
+                const items = Array.isArray(data.items) ? data.items : [];
+                if (items.length === 0) {
+                    adminExtractorsList.innerHTML = '<small class="umd-stat-sub">No se encontraron extractores para esa búsqueda.</small>';
+                    return;
+                }
+                items.forEach(name => {
+                    const span = document.createElement('span');
+                    span.className = 'umd-extractor-chip';
+                    span.textContent = name;
+                    adminExtractorsList.appendChild(span);
+                });
+            }
+        } catch (ignored) {}
+    }
+
+    // Initial lightweight status check for header status dot (public, non-sensitive)
+    loadPublicHealthBadge();
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Toast Notifications
     function showToast(message, type = 'info') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
-        
+
         let iconSvg = '';
         if (type === 'success') {
-            iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="width:20px;height:20px"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+            iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="width:18px;height:18px;flex-shrink:0"><polyline points="20 6 9 17 4 12"></polyline></svg>';
         } else if (type === 'error') {
-            iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" style="width:20px;height:20px"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+            iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5" style="width:18px;height:18px;flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
         } else {
-            iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" style="width:20px;height:20px"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+            iconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" style="width:18px;height:18px;flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
         }
 
-        toast.innerHTML = `
-            ${iconSvg}
-            <span>${message}</span>
-        `;
-
+        toast.innerHTML = `${iconSvg}<span>${escapeHtml(message)}</span>`;
         container.appendChild(toast);
 
         setTimeout(() => {

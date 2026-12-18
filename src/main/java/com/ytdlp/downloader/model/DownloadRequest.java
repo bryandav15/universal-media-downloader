@@ -8,6 +8,15 @@ public class DownloadRequest {
     private String audioFormat = "mp3"; // mp3, m4a, wav, flac
     private String customFilename;
 
+    // Optional rich music metadata & cover art embedding
+    private boolean embedMetadata;
+    private String trackTitle;
+    private String artist;
+    private String album;
+    private String year;
+    private String genre;
+    private String coverUrl;
+
     public DownloadRequest() {}
 
     public String getUrl() { return url; }
@@ -27,4 +36,25 @@ public class DownloadRequest {
 
     public String getCustomFilename() { return customFilename; }
     public void setCustomFilename(String customFilename) { this.customFilename = customFilename; }
+
+    public boolean isEmbedMetadata() { return embedMetadata; }
+    public void setEmbedMetadata(boolean embedMetadata) { this.embedMetadata = embedMetadata; }
+
+    public String getTrackTitle() { return trackTitle; }
+    public void setTrackTitle(String trackTitle) { this.trackTitle = trackTitle; }
+
+    public String getArtist() { return artist; }
+    public void setArtist(String artist) { this.artist = artist; }
+
+    public String getAlbum() { return album; }
+    public void setAlbum(String album) { this.album = album; }
+
+    public String getYear() { return year; }
+    public void setYear(String year) { this.year = year; }
+
+    public String getGenre() { return genre; }
+    public void setGenre(String genre) { this.genre = genre; }
+
+    public String getCoverUrl() { return coverUrl; }
+    public void setCoverUrl(String coverUrl) { this.coverUrl = coverUrl; }
 }
