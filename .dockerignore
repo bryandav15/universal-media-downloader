@@ -1,0 +1,25 @@
+# Docker ignore file for VANTUS UMD
+# Excludes unnecessary files from the build context
+
+target/
+*.md
+*.html
+*.css
+*.html
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.ico
+*.bat
+*.cmd
+*.env*
+*.git*
+*.gitignore
+*.gitattributes
+.mvn/
+mvnw
+mvnw.cmd
+README.md
+run.bat
+docker-compose.yml
