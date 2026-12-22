@@ -4,10 +4,7 @@
 # Easy deployment with volume mounts and environment configuration
 # ==============================================================================
 
-version: '3.8'
-
 services:
-  # Main application service
   vantus-umd:
     build: .
     container_name: vantus-umd
@@ -22,57 +19,30 @@ services:
       # Download directory (persistent volume)
       - DOWNLOAD_DIR=/var/vantus/temp_downloads
 
-      # Tool paths - these are auto-detected if in container PATH
-      # but can be explicitly set if tools are in non-standard locations
+      # Tool paths
       - VANTUS_PYTHON=/usr/bin/python3
       - VANTUS_FFMPEG=/usr/bin/ffmpeg
 
       # Optional: Admin password (set once, then change via admin panel)
-      # - ADMIN_INITIAL_PASSWORD=changeme123
+      # - ADMIN_INITIAL_PASSWORD=
 
       # Optional: Cloudflare proxy configuration
       - CLOUDFLAREDNS=true
 
-    # Volume mounts for persistent data
     volumes:
-      # Downloads directory - where downloaded files are stored
       - vantus_downloads:/var/vantus/temp_downloads
-
-      # Logs directory - for application logs
       - vantus_logs:/var/vantus/logs
 
-      # Optional: Config directory for custom .env overrides
-      # - ./config:/opt/vantus/umd
-
-    # Capabilities for the container
     cap_add:
-      - NET_BIND_SERVICE  # Allow binding to privileged ports
+      - NET_BIND_SERVICE
 
-    # Health monitoring
-    health_check:
+    healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/api/video/info"]
       interval: 30s
       timeout: 10s
       start_period: 45s
       retries: 3
 
-    # Restart policy
-    restart: unless-stopped
-
-# ==============================================================================
-# VOLUME DEFINITIONS
-# ==============================================================================
 volumes:
   vantus_downloads:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /home/tonohuerta/vantus_downloads
-
-  vantus_logs:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /home/tonohuerta/vantus_logs
+  vantus_logs: 
