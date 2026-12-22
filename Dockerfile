@@ -28,6 +28,8 @@ RUN git clone https://github.com/bryandav15/universal-media-downloader.git /app
 
 # Build the application (skip tests for faster build)
 WORKDIR /app
+# Make Maven wrapper executable
+RUN chmod +x mvnw
 RUN ./mvnw clean package -DskipTests
 
 # ==============================================================================
