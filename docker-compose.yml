@@ -19,8 +19,10 @@ services:
       # Download directory (persistent volume)
       - DOWNLOAD_DIR=/var/vantus/temp_downloads
 
-      # Tool paths
+      # CRITICAL: Set Python path - the app looks for $VANTUS_PYTHON or defaults to /usr/bin/python3
       - VANTUS_PYTHON=/usr/bin/python3
+
+      # FFmpeg path (auto-detected if in PATH, or set explicitly)
       - VANTUS_FFMPEG=/usr/bin/ffmpeg
 
       # Optional: Admin password (set once, then change via admin panel)
@@ -42,6 +44,8 @@ services:
       timeout: 10s
       start_period: 45s
       retries: 3
+
+    restart: unless-stopped
 
 volumes:
   vantus_downloads:
