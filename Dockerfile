@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install yt-dlp and imageio-ffmpeg globally for the build
+# Using --break-system-packages to bypass PEP 668 restriction on Python 3.12
 RUN pip3 install --break-system-packages yt-dlp imageio-ffmpeg
 
 # Clone the repository
@@ -49,6 +50,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Upgrade pip to latest version (fixes --break-system-packages compatibility)
 RUN python3 -m pip install --upgrade pip
+
+# Create python symlink so applications looking for "python" find python3
+RUN ln -sf /usr/bin/python3 /usr/bin/python
 
 # Install yt-dlp and imageio-ffmpeg at runtime
 RUN pip3 install yt-dlp imageio-ffmpeg
