@@ -20,7 +20,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install yt-dlp and imageio-ffmpeg globally for the build
-RUN pip3 install yt-dlp imageio-ffmpeg
+# Using --break-system-packages to bypass PEP 668 restriction on Python 3.12
+RUN pip3 install --break-system-packages yt-dlp imageio-ffmpeg
 
 # Clone the repository
 RUN git clone https://github.com/bryandav15/universal-media-downloader.git /app
@@ -45,7 +46,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install yt-dlp and imageio-ffmpeg at runtime
-RUN pip3 install yt-dlp imageio-ffmpeg
+# Using --break-system-packages to bypass PEP 668 restriction on Python 3.12
+RUN pip3 install --break-system-packages yt-dlp imageio-ffmpeg
 
 # Create application user (non-root for security)
 RUN useradd -r -s /bin/bash vantus
@@ -60,7 +62,6 @@ WORKDIR /opt/vantus/umd
 # Copy the built JAR from builder stage
 COPY --from=builder /app/target/universal-media-downloader-1.0.0.jar app.jar
 
-# Copy .env.example if exists, or we'll use environment variables at runtime
 # Copy static resources
 COPY --from=builder /app/src/main/resources/static src/main/resources/static
 COPY --from=builder /app/src/main/resources/application.properties src/main/resources/application.properties
