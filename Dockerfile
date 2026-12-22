@@ -20,7 +20,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Install yt-dlp and imageio-ffmpeg globally for the build
-# Using --break-system-packages to bypass PEP 668 restriction on Python 3.12
 RUN pip3 install --break-system-packages yt-dlp imageio-ffmpeg
 
 # Clone the repository
@@ -41,15 +40,18 @@ FROM eclipse-temurin:17-jre-focal
 # INSTALL SYSTEM DEPENDENCIES
 # ==============================================================================
 # Install Python, yt-dlp, FFmpeg, and other required tools
+# Upgrade pip first (pip in focal image is too old for --break-system-packages)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-pip \
     ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
+# Upgrade pip to latest version (fixes --break-system-packages compatibility)
+RUN python3 -m pip install --upgrade pip
+
 # Install yt-dlp and imageio-ffmpeg at runtime
-# Using --break-system-packages to bypass PEP 668 restriction on Python 3.12
-RUN pip3 install --break-system-packages yt-dlp imageio-ffmpeg
+RUN pip3 install yt-dlp imageio-ffmpeg
 
 # Create application user (non-root for security)
 RUN useradd -r -s /bin/bash vantus
